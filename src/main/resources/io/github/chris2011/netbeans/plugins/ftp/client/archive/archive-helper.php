@@ -63,7 +63,7 @@ if (!isset($_POST['token']) || !hash_equals(NBFTP_TOKEN, (string) $_POST['token'
 
 $dir = realpath(__DIR__ . '/' . (string) $_POST['dir']);
 if ($dir === false || !is_dir($dir)) {
-    nbftp_out(false, 'Verzeichnis nicht gefunden: ' . $_POST['dir'] . ' (open_basedir oder falscher Server-Ordner?)');
+    nbftp_out(false, 'Directory not found: ' . $_POST['dir'] . ' (open_basedir or wrong server folder?)');
 }
 $action = isset($_POST['action']) ? (string) $_POST['action'] : '';
 
@@ -73,43 +73,43 @@ try {
         $file = $dir . '/' . $name;
         $lower = strtolower($name);
         if (!is_file($file)) {
-            nbftp_out(false, 'Archiv nicht gefunden: ' . $name);
+            nbftp_out(false, 'Archive not found: ' . $name);
         }
         if (substr($lower, -4) === '.zip') {
             if (!class_exists('ZipArchive')) {
-                nbftp_out(false, 'Die PHP-Erweiterung "zip" ist auf dem Server nicht installiert');
+                nbftp_out(false, 'The PHP extension "zip" is not installed on the server');
             }
             $zip = new ZipArchive();
             $res = $zip->open($file);
             if ($res !== true) {
-                nbftp_out(false, 'ZIP-Archiv kann nicht geöffnet werden (Code ' . $res . ')');
+                nbftp_out(false, 'Cannot open ZIP archive (code ' . $res . ')');
             }
             for ($i = 0; $i < $zip->numFiles; $i++) {
                 $entry = str_replace('\\', '/', $zip->getNameIndex($i));
                 if ($entry === '' || $entry[0] === '/' || strpos('/' . $entry . '/', '/../') !== false) {
                     $zip->close();
-                    nbftp_out(false, 'Unsicherer Pfad im Archiv, nicht entpackt: ' . $entry);
+                    nbftp_out(false, 'Unsafe path in the archive, not unpacked: ' . $entry);
                 }
             }
             if (!$zip->extractTo($dir)) {
                 $zip->close();
-                nbftp_out(false, 'Entpacken fehlgeschlagen (Schreibrechte?)');
+                nbftp_out(false, 'Unpacking failed (write permissions?)');
             }
             $zip->close();
         } elseif (preg_match('/\.(tar|tar\.gz|tgz|tar\.bz2|tbz2?)$/', $lower)) {
             if (!class_exists('PharData')) {
-                nbftp_out(false, 'Die PHP-Erweiterung "phar" ist auf dem Server nicht installiert');
+                nbftp_out(false, 'The PHP extension "phar" is not installed on the server');
             }
             $tar = new PharData($file);
             $tar->extractTo($dir, null, true);
         } elseif (substr($lower, -3) === '.gz') {
             if (!function_exists('gzopen')) {
-                nbftp_out(false, 'Die PHP-Erweiterung "zlib" ist auf dem Server nicht installiert');
+                nbftp_out(false, 'The PHP extension "zlib" is not installed on the server');
             }
             $in = gzopen($file, 'rb');
             $out = fopen($dir . '/' . substr($name, 0, -3), 'wb');
             if (!$in || !$out) {
-                nbftp_out(false, 'Datei kann nicht gelesen/geschrieben werden');
+                nbftp_out(false, 'Cannot read/write the file');
             }
             while (!gzeof($in)) {
                 fwrite($out, gzread($in, 1048576));
@@ -117,9 +117,9 @@ try {
             gzclose($in);
             fclose($out);
         } else {
-            nbftp_out(false, 'Archivformat wird vom PHP-Helfer nicht unterstützt: ' . $name);
+            nbftp_out(false, 'Archive format not supported by the PHP helper: ' . $name);
         }
-        nbftp_out(true, $name . ' wurde entpackt');
+        nbftp_out(true, $name . ' was unpacked');
     }
 
     if ($action === 'compress') {
@@ -127,25 +127,25 @@ try {
         $name = basename((string) $_POST['archive']);
         $format = (string) $_POST['format'];
         if (!is_array($items) || !$items) {
-            nbftp_out(false, 'Keine Einträge zum Packen');
+            nbftp_out(false, 'Nothing to pack');
         }
         if ($format === 'ZIP') {
             if (!class_exists('ZipArchive')) {
-                nbftp_out(false, 'Die PHP-Erweiterung "zip" ist auf dem Server nicht installiert');
+                nbftp_out(false, 'The PHP extension "zip" is not installed on the server');
             }
             $zip = new ZipArchive();
             if ($zip->open($dir . '/' . $name, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-                nbftp_out(false, 'ZIP-Archiv kann nicht erstellt werden (Schreibrechte?)');
+                nbftp_out(false, 'Cannot create ZIP archive (write permissions?)');
             }
             foreach ($items as $item) {
                 nbftp_add_zip($zip, $dir, basename((string) $item));
             }
             if (!$zip->close()) {
-                nbftp_out(false, 'ZIP-Archiv konnte nicht geschrieben werden');
+                nbftp_out(false, 'Could not write ZIP archive');
             }
         } elseif ($format === 'TAR' || $format === 'TAR_GZ' || $format === 'TAR_BZ2') {
             if (!class_exists('PharData')) {
-                nbftp_out(false, 'Die PHP-Erweiterung "phar" ist auf dem Server nicht installiert');
+                nbftp_out(false, 'The PHP extension "phar" is not installed on the server');
             }
             $tarPath = $dir . '/' . preg_replace('/\.(gz|bz2)$/', '', $name);
             if ($format !== 'TAR' && file_exists($tarPath)) {
@@ -161,12 +161,12 @@ try {
                 @unlink($tarPath);
             }
         } else {
-            nbftp_out(false, 'Format wird vom PHP-Helfer nicht unterstützt: ' . $format);
+            nbftp_out(false, 'Format not supported by the PHP helper: ' . $format);
         }
-        nbftp_out(true, $name . ' wurde erstellt');
+        nbftp_out(true, $name . ' was created');
     }
 
-    nbftp_out(false, 'Unbekannte Aktion');
+    nbftp_out(false, 'Unknown action');
 } catch (Throwable $e) {
     nbftp_out(false, $e->getMessage());
 }

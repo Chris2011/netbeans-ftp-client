@@ -6,9 +6,9 @@ import org.openide.util.NbBundle.Messages;
  * Asks for the password of a saved connection (designed with Matisse: PasswordPanel.form).
  */
 @Messages({
-    "LBL_PasswordPrompt=Passwort:",
+    "LBL_PasswordPrompt=Password:",
     "# {0} - connection display name",
-    "LBL_PasswordConnection=Verbindung: {0}"
+    "LBL_PasswordConnection=Connection: {0}"
 })
 public final class PasswordPanel extends javax.swing.JPanel {
 
@@ -48,7 +48,7 @@ public final class PasswordPanel extends javax.swing.JPanel {
         setLayout(new java.awt.GridBagLayout());
 
         lblConnection.setFont(lblConnection.getFont().deriveFont(lblConnection.getFont().getStyle() | java.awt.Font.BOLD));
-        lblConnection.setText("Verbindung");
+        lblConnection.setText("Connection");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;

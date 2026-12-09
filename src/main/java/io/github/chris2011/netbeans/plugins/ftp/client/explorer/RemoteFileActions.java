@@ -28,7 +28,7 @@ public final class RemoteFileActions {
 
         if (selection.size() == 1 && selection.get(0).isFile()) {
             FtpFile file = selection.get(0);
-            JMenuItem open = new JMenuItem("Öffnen");
+            JMenuItem open = new JMenuItem("Open");
             open.addActionListener(e -> FtpFileOpener.openFile(file, tc.getFtpClient()));
             open.setEnabled(connected);
             menu.add(open);
@@ -37,7 +37,7 @@ public final class RemoteFileActions {
 
         String uploadTarget = selection.size() == 1 && selection.get(0).isDirectory()
             ? selection.get(0).getPath() : currentDir;
-        JMenuItem upload = new JMenuItem("Hochladen nach „" + displayName(uploadTarget) + "“ …");
+        JMenuItem upload = new JMenuItem("Upload to “" + displayName(uploadTarget) + "” …");
         upload.addActionListener(e -> UploadManager.chooseAndUpload(tc, tc.getFtpClient(), uploadTarget,
             tc::refreshPath));
         upload.setEnabled(connected);
@@ -45,12 +45,12 @@ public final class RemoteFileActions {
 
         menu.addSeparator();
 
-        JMenuItem pack = new JMenuItem(selection.size() > 1 ? "Packen (" + selection.size() + " Elemente) …" : "Packen …");
+        JMenuItem pack = new JMenuItem(selection.size() > 1 ? "Pack (" + selection.size() + " items) …" : "Pack …");
         pack.addActionListener(e -> RemoteArchiver.compress(tc.getFtpClient(), currentDir, selection, tc::refreshPath));
         pack.setEnabled(connected && !selection.isEmpty());
         menu.add(pack);
 
-        JMenuItem unpack = new JMenuItem("Entpacken");
+        JMenuItem unpack = new JMenuItem("Unpack");
         boolean single = selection.size() == 1 && selection.get(0).isFile();
         unpack.addActionListener(e -> RemoteArchiver.extract(tc.getFtpClient(), selection.get(0), tc::refreshPath));
         unpack.setEnabled(connected && single && RemoteArchiver.isArchive(selection.get(0).getName()));
@@ -58,7 +58,7 @@ public final class RemoteFileActions {
 
         menu.addSeparator();
 
-        JMenuItem delete = new JMenuItem(selection.size() > 1 ? "Löschen (" + selection.size() + " Elemente) …" : "Löschen …");
+        JMenuItem delete = new JMenuItem(selection.size() > 1 ? "Delete (" + selection.size() + " items) …" : "Delete …");
         delete.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_DELETE, 0));
         delete.addActionListener(e -> deleteSelection(tc, selection));
         delete.setEnabled(connected && !selection.isEmpty());
@@ -66,7 +66,7 @@ public final class RemoteFileActions {
 
         menu.addSeparator();
 
-        JMenuItem refresh = new JMenuItem("Aktualisieren");
+        JMenuItem refresh = new JMenuItem("Refresh");
         refresh.addActionListener(e -> tc.refreshPath(currentDir));
         refresh.setEnabled(connected);
         menu.add(refresh);

@@ -19,12 +19,12 @@ import java.util.List;
 final class UploadItem {
 
     enum Status {
-        CHECKING("wird geprüft …"),
-        MISSING("fehlt"),
-        INCOMPLETE("unvollständig"),
-        DIFFERENT("abweichend"),
-        COMPLETE("übertragen"),
-        FAILED("Fehler");
+        CHECKING("checking …"),
+        MISSING("missing"),
+        INCOMPLETE("incomplete"),
+        DIFFERENT("different"),
+        COMPLETE("transferred"),
+        FAILED("error");
 
         final String label;
 
@@ -141,12 +141,12 @@ final class UploadItem {
             } else {
                 remoteExists = false;
                 status = Status.DIFFERENT;
-                detail = "auf dem Server existiert eine Datei mit diesem Namen";
+                detail = "a file with this name exists on the server";
             }
         } else if (remote.isDirectory()) {
             remoteExists = false;
             status = Status.DIFFERENT;
-            detail = "auf dem Server existiert ein Ordner mit diesem Namen";
+            detail = "a folder with this name exists on the server";
         } else {
             remoteExists = true;
             remoteSize = remote.getSize();
@@ -155,10 +155,10 @@ final class UploadItem {
                 status = Status.COMPLETE;
             } else if (remoteSize < localSize) {
                 status = Status.INCOMPLETE;
-                detail = remoteSize + " von " + localSize + " Bytes";
+                detail = remoteSize + " of " + localSize + " bytes";
             } else {
                 status = Status.DIFFERENT;
-                detail = "Datei auf dem Server ist größer";
+                detail = "the file on the server is larger";
             }
         }
         applyDefaultSelection();
@@ -263,7 +263,7 @@ final class UploadItem {
     String statusText() {
         String d = detail;
         if (status == Status.INCOMPLETE && directory) {
-            return "teilweise übertragen";
+            return "partially transferred";
         }
         return d == null || d.isEmpty() ? status.label : status.label + " (" + d + ")";
     }

@@ -78,7 +78,7 @@ public final class SshArchiveE2E {
             }
         });
         connect.start();
-        push(button(waitForDialog("Host-Schl", 15000), "Ja", "Yes"));
+        push(button(waitForDialog("host key", 15000), "Ja", "Yes"));
         connect.join(20000);
 
         try {
@@ -102,7 +102,7 @@ public final class SshArchiveE2E {
             check("pack tar.gz via dialog", () -> {
                 List<FtpFile> sel = List.of(file(client, "/dl", "site"), file(client, "/dl", "z"));
                 SwingUtilities.invokeLater(() -> RemoteArchiver.compress(client, "/dl", sel, dir -> { }));
-                Dialog d = waitForDialog("packen", 10000);
+                Dialog d = waitForDialog("Pack on", 10000);
                 JComboBox<?> combo = find(d, JComboBox.class, x -> true);
                 new JComboBoxOperator(combo).selectItem(indexOf(combo, ".tar.gz"));
                 pause();
@@ -120,9 +120,9 @@ public final class SshArchiveE2E {
             check("missing zip program is reported", () -> {
                 List<FtpFile> sel = List.of(file(client, "/dl", "site"));
                 SwingUtilities.invokeLater(() -> RemoteArchiver.compress(client, "/dl", sel, dir -> { }));
-                Dialog d = waitForDialog("packen", 10000);
+                Dialog d = waitForDialog("Pack on", 10000);
                 push(button(d, "OK")); // ZIP is the default format
-                Dialog msg = waitForDialog("nicht verf", 15000);
+                Dialog msg = waitForDialog("Not available", 15000);
                 String text = allText(msg);
                 push(button(msg, "OK"));
                 // shortcut: expects a bash without zip (Git Bash); with zip installed this check fails
@@ -132,7 +132,7 @@ public final class SshArchiveE2E {
             check("server error output is shown", () -> {
                 Files.writeString(root.resolve("dl/kaputt.tar.gz"), "kein archiv");
                 RemoteArchiver.extract(client, file(client, "/dl", "kaputt.tar.gz"), dir -> { });
-                Dialog msg = waitForDialog("Fehler auf dem Server", 15000);
+                Dialog msg = waitForDialog("Server error", 15000);
                 String text = allText(msg);
                 push(button(msg, "OK"));
                 assertTrue(text.contains("gzip") || text.contains("tar"), text);

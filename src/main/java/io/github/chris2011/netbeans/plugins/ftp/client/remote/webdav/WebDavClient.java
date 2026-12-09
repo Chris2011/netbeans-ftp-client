@@ -91,7 +91,7 @@ public class WebDavClient implements RemoteClient {
 
         } catch (IOException e) {
             shutdownQuietly();
-            throw davError("WebDAV-Verbindung fehlgeschlagen", e);
+            throw davError("WebDAV connection failed", e);
         }
     }
 
@@ -160,7 +160,7 @@ public class WebDavClient implements RemoteClient {
             return result;
 
         } catch (IOException e) {
-            throw davError("Verzeichnis konnte nicht gelesen werden: " + path, e);
+            throw davError("Could not read directory: " + path, e);
         }
     }
 
@@ -191,7 +191,7 @@ public class WebDavClient implements RemoteClient {
             inputStream.transferTo(outputStream);
             return true;
         } catch (IOException e) {
-            throw davError("Download fehlgeschlagen: " + remotePath, e);
+            throw davError("Download failed: " + remotePath, e);
         }
     }
 
@@ -202,7 +202,7 @@ public class WebDavClient implements RemoteClient {
             sardine.put(url(remotePath), inputStream);
             return true;
         } catch (IOException e) {
-            throw davError("Upload fehlgeschlagen: " + remotePath, e);
+            throw davError("Upload failed: " + remotePath, e);
         }
     }
 
@@ -212,7 +212,7 @@ public class WebDavClient implements RemoteClient {
         try {
             sardine.createDirectory(url(path.endsWith("/") ? path : path + "/"));
         } catch (IOException e) {
-            throw davError("Verzeichnis konnte nicht erstellt werden: " + path, e);
+            throw davError("Could not create directory: " + path, e);
         }
     }
 
@@ -222,7 +222,7 @@ public class WebDavClient implements RemoteClient {
         try {
             sardine.delete(url(path));
         } catch (IOException e) {
-            throw davError("Löschen fehlgeschlagen: " + path, e);
+            throw davError("Delete failed: " + path, e);
         }
     }
 
@@ -232,7 +232,7 @@ public class WebDavClient implements RemoteClient {
         try {
             sardine.delete(url(path.endsWith("/") ? path : path + "/"));
         } catch (IOException e) {
-            throw davError("Verzeichnis konnte nicht gelöscht werden: " + path, e);
+            throw davError("Could not delete directory: " + path, e);
         }
     }
 
@@ -247,7 +247,7 @@ public class WebDavClient implements RemoteClient {
         try {
             sardine.move(url(from), url(to), false);
         } catch (IOException e) {
-            throw davError("Verschieben fehlgeschlagen: " + from + " -> " + to, e);
+            throw davError("Move failed: " + from + " -> " + to, e);
         }
     }
 
@@ -268,7 +268,7 @@ public class WebDavClient implements RemoteClient {
 
     private void requireConnected() throws IOException {
         if (!isConnected()) {
-            throw new IOException("Nicht mit dem WebDAV-Server verbunden");
+            throw new IOException("Not connected to the WebDAV server");
         }
     }
 

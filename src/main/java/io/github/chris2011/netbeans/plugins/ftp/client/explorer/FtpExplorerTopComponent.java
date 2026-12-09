@@ -33,11 +33,11 @@ import org.openide.windows.WindowManager;
     "LBL_Disconnect=Disconnect",
     "LBL_MillerColumns=Miller Columns",
     "LBL_TreeView=Tree View",
-    "LBL_Upload=Hochladen \u2026",
-    "HINT_Upload=Dateien/Ordner in das aktuelle Verzeichnis hochladen",
-    "LBL_Refresh=Aktualisieren",
-    "LBL_ShowHidden=Versteckte Dateien",
-    "HINT_ShowHidden=Dateien und Ordner anzeigen, deren Name mit einem Punkt beginnt",
+    "LBL_Upload=Upload \u2026",
+    "HINT_Upload=Upload files/folders to the current directory",
+    "LBL_Refresh=Refresh",
+    "LBL_ShowHidden=Hidden files",
+    "HINT_ShowHidden=Show files and folders whose name starts with a dot",
     "# {0} - connection",
     "CTL_Explorer=FTP: {0}",
     "# {0} - connection",
@@ -51,8 +51,8 @@ import org.openide.windows.WindowManager;
     "# {0} - connection",
     "MSG_ConnectionFailed=Connection failed: {0}",
     "# {0} - connection",
-    "ERR_ConnectionFailed=Verbindung zu {0} fehlgeschlagen",
-    "TITLE_ConnectionError=Verbindungsfehler",
+    "ERR_ConnectionFailed=Connection to {0} failed",
+    "TITLE_ConnectionError=Connection error",
     "TITLE_Notification=FTP Connection"
 })
 public class FtpExplorerTopComponent extends TopComponent implements ExplorerManager.Provider, PropertyChangeListener {

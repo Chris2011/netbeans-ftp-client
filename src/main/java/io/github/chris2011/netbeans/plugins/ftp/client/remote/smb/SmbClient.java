@@ -94,8 +94,8 @@ public class SmbClient implements RemoteClient {
                     }
                 }
                 if (share == null) {
-                    throw new RemoteException("Keine erreichbare Freigabe gefunden",
-                        "Bitte Freigabe im Format hostname/freigabe angeben, z.B. 192.168.1.100/home");
+                    throw new RemoteException("No accessible share found",
+                        "Please enter the share as hostname/share, e.g. 192.168.1.100/home");
                 }
             } else {
                 share = (DiskShare) smbSession.connectShare(shareName);
@@ -111,7 +111,7 @@ public class SmbClient implements RemoteClient {
 
         } catch (Exception e) {
             closeQuietly();
-            throw smbError("SMB-Verbindung fehlgeschlagen", e);
+            throw smbError("SMB connection failed", e);
         }
     }
 
@@ -190,7 +190,7 @@ public class SmbClient implements RemoteClient {
             }
             return result;
         } catch (Exception e) {
-            throw smbError("Verzeichnis konnte nicht gelesen werden: " + displayDir, e);
+            throw smbError("Could not read directory: " + displayDir, e);
         }
     }
 
@@ -229,7 +229,7 @@ public class SmbClient implements RemoteClient {
             inputStream.transferTo(outputStream);
             return true;
         } catch (Exception e) {
-            throw smbError("Download fehlgeschlagen: " + remotePath, e);
+            throw smbError("Download failed: " + remotePath, e);
         }
     }
 
@@ -262,7 +262,7 @@ public class SmbClient implements RemoteClient {
             inputStream.transferTo(outputStream);
             return true;
         } catch (Exception e) {
-            throw smbError((append ? "Upload konnte nicht fortgesetzt werden: " : "Upload fehlgeschlagen: ")
+            throw smbError((append ? "Could not resume upload: " : "Upload failed: ")
                 + remotePath, e);
         }
     }
@@ -273,7 +273,7 @@ public class SmbClient implements RemoteClient {
         try {
             share.mkdir(toSmbPath(path));
         } catch (Exception e) {
-            throw smbError("Verzeichnis konnte nicht erstellt werden: " + path, e);
+            throw smbError("Could not create directory: " + path, e);
         }
     }
 
@@ -283,7 +283,7 @@ public class SmbClient implements RemoteClient {
         try {
             share.rm(toSmbPath(path));
         } catch (Exception e) {
-            throw smbError("Löschen fehlgeschlagen: " + path, e);
+            throw smbError("Delete failed: " + path, e);
         }
     }
 
@@ -293,7 +293,7 @@ public class SmbClient implements RemoteClient {
         try {
             share.rmdir(toSmbPath(path), true);
         } catch (Exception e) {
-            throw smbError("Verzeichnis konnte nicht gelöscht werden: " + path, e);
+            throw smbError("Could not delete directory: " + path, e);
         }
     }
 
@@ -314,7 +314,7 @@ public class SmbClient implements RemoteClient {
                 null)) {
             entry.rename(toSmbPath(to), false);
         } catch (Exception e) {
-            throw smbError("Verschieben fehlgeschlagen: " + from + " -> " + to, e);
+            throw smbError("Move failed: " + from + " -> " + to, e);
         }
     }
 
@@ -335,7 +335,7 @@ public class SmbClient implements RemoteClient {
 
     private void requireConnected() throws IOException {
         if (!isConnected()) {
-            throw new IOException("Nicht mit dem SMB-Server verbunden");
+            throw new IOException("Not connected to the SMB server");
         }
     }
 
@@ -368,14 +368,14 @@ public class SmbClient implements RemoteClient {
             if (c instanceof SMBApiException api) {
                 NtStatus status = api.getStatus();
                 String text = switch (status) {
-                    case STATUS_ACCESS_DENIED -> "Zugriff verweigert";
-                    case STATUS_OBJECT_NAME_NOT_FOUND, STATUS_OBJECT_PATH_NOT_FOUND -> "Datei oder Verzeichnis existiert nicht";
-                    case STATUS_OBJECT_NAME_COLLISION -> "Existiert bereits";
-                    case STATUS_LOGON_FAILURE -> "Anmeldung fehlgeschlagen";
-                    case STATUS_BAD_NETWORK_NAME -> "Freigabe existiert nicht";
-                    case STATUS_DISK_FULL -> "Datenträger voll";
-                    case STATUS_SHARING_VIOLATION -> "Datei wird von einem anderen Prozess verwendet";
-                    default -> "SMB-Fehler";
+                    case STATUS_ACCESS_DENIED -> "Permission denied";
+                    case STATUS_OBJECT_NAME_NOT_FOUND, STATUS_OBJECT_PATH_NOT_FOUND -> "File or directory does not exist";
+                    case STATUS_OBJECT_NAME_COLLISION -> "Already exists";
+                    case STATUS_LOGON_FAILURE -> "Login failed";
+                    case STATUS_BAD_NETWORK_NAME -> "Share does not exist";
+                    case STATUS_DISK_FULL -> "Disk full";
+                    case STATUS_SHARING_VIOLATION -> "File is in use by another process";
+                    default -> "SMB error";
                 };
                 return new RemoteException(action, text + " (" + status.name() + ")", e);
             }

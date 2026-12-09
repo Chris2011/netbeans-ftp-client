@@ -115,7 +115,7 @@ public class FtpClient {
     private RemoteClient requireClient() throws IOException {
         RemoteClient c = client;
         if (c == null) {
-            throw new IOException("Nicht verbunden");
+            throw new IOException("Not connected");
         }
         return c;
     }

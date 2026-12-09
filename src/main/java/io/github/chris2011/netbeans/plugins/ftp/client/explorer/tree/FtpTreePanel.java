@@ -44,7 +44,7 @@ import javax.swing.tree.TreePath;
  */
 public class FtpTreePanel extends BaseViewPanel {
 
-    private static final String LOADING = "Lade …";
+    private static final String LOADING = "Loading …";
     private static final Comparator<FtpFile> ORDER = Comparator
         .comparing((FtpFile f) -> !f.isDirectory())
         .thenComparing(FtpFile::getName, String.CASE_INSENSITIVE_ORDER);
@@ -59,7 +59,7 @@ public class FtpTreePanel extends BaseViewPanel {
     public FtpTreePanel() {
         initComponents();
 
-        treeModel = new DefaultTreeModel(new DefaultMutableTreeNode("Getrennt"));
+        treeModel = new DefaultTreeModel(new DefaultMutableTreeNode("Disconnected"));
         tree.setModel(treeModel);
         tree.setRootVisible(true);
         tree.setCellRenderer(new FtpTreeCellRenderer());
@@ -152,7 +152,7 @@ public class FtpTreePanel extends BaseViewPanel {
     @Override
     public void clear() {
         generation++;
-        treeModel.setRoot(new DefaultMutableTreeNode("Getrennt"));
+        treeModel.setRoot(new DefaultMutableTreeNode("Disconnected"));
         tableModel.setFiles(new ArrayList<>());
         tablePath = "/";
     }
@@ -194,7 +194,7 @@ public class FtpTreePanel extends BaseViewPanel {
     }
 
     /**
-     * Replaces the "Lade …" placeholder of a folder node with its sub folders.
+     * Replaces the "Loading …" placeholder of a folder node with its sub folders.
      */
     private void loadChildrenIfNeeded(DefaultMutableTreeNode node, boolean expandAfter) {
         if (!(node.getUserObject() instanceof FtpTreeNodeData data)) {

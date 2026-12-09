@@ -1,9 +1,9 @@
 package io.github.chris2011.netbeans.plugins.ftp.client.connection;
 
 public enum Protocol {
-    FTP("ftp", 21, "🗂 FTP (Unverschlüsselte Verbindung)"),
+    FTP("ftp", 21, "🗂 FTP (Unencrypted connection)"),
     FTPS("ftps", 21, "🔐 FTP-SSL (Explicit AUTH TLS)"),
-    SFTP("sftp", 22, "🔒 SFTP (SSH Verbindung)"),
+    SFTP("sftp", 22, "🔒 SFTP (SSH connection)"),
     WEBDAV_HTTP("http", 80, "☁ WebDAV (HTTP)"),
     WEBDAV_HTTPS("https", 443, "🔒 WebDAV (HTTPS)"),
     SMB("smb", 445, "💾 SMB (Server Message Block)"),

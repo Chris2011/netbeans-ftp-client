@@ -24,6 +24,10 @@ A powerful multi-protocol remote file browser plugin for Apache NetBeans IDE. Br
 
 ### Dual View Modes
 
+Switch between both views at any time:
+
+![Switching views](screenshots/switch-view.gif)
+
 #### Miller Columns View
 macOS Finder-style column browser for intuitive hierarchical navigation:
 - Multiple synchronized columns (220px each)
@@ -31,8 +35,7 @@ macOS Finder-style column browser for intuitive hierarchical navigation:
 - Keyboard navigation (arrow keys, Enter, Escape)
 - Automatic column creation when navigating directories
 
-<!-- Screenshot: Miller Columns View -->
-<!-- ![Miller Columns View](screenshots/miller-columns.png) -->
+![Miller Columns View](screenshots/miller-columns.png)
 
 #### Tree View
 Traditional hierarchical tree with file details table:
@@ -41,8 +44,7 @@ Traditional hierarchical tree with file details table:
 - File type icons based on extension
 - Double-click to open files in editor
 
-<!-- Screenshot: Tree View -->
-<!-- ![Tree View](screenshots/tree-view.png) -->
+![Tree View](screenshots/tree-view.png)
 
 ### Connection Management
 
@@ -52,8 +54,9 @@ Traditional hierarchical tree with file details table:
 - **Services tab integration** - Manage connections from NetBeans Services window
 - **Visual status indicators** - Green/gray icons for connected/disconnected state
 
-<!-- Screenshot: Connection Dialog -->
-<!-- ![Connection Dialog](screenshots/connection-dialog.png) -->
+<img src="screenshots/connection-dialog.png" alt="New connection" width="418">
+
+<img src="screenshots/services.png" alt="Connections in the Services window" width="412">
 
 ### File Operations
 
@@ -61,7 +64,7 @@ Traditional hierarchical tree with file details table:
 - **Open** - Download and open files in NetBeans editor
 - **Auto-save** - Automatically upload changes when you save edited files
 - **Progress indicators** - Visual feedback during file transfers
-- **Upload files and folders** - Toolbar button "Hochladen …" or context menu; cancellable, with progress
+- **Upload files and folders** - Toolbar button "Upload …" or context menu; cancellable, with progress
 - **Resume interrupted folder uploads** - If the target already exists, a Cyberduck-like comparison tree
   shows which files/folders are missing, incomplete or already transferred. Missing and incomplete
   entries are pre-selected and can be (de)selected with check boxes. Folders are compared in the
@@ -132,16 +135,23 @@ confidential).
 
 ---
 
-## Screenshots
+## More Screenshots
 
-> **Note:** Add your screenshots to a `screenshots/` folder and uncomment the image references above.
+**Context menu:**
 
-Example screenshots to capture:
-1. **Miller Columns View** - Show the column browser with multiple directories expanded
-2. **Tree View** - Show the tree panel with file details table
-3. **Connection Dialog** - Show the connection setup dialog
-4. **Services Tab** - Show the FTP Client node in NetBeans Services
-5. **File Editing** - Show a remote file open in the editor
+![Context menu](screenshots/context-menu.png)
+
+**Upload comparison** - missing and incomplete files are preselected when an upload is repeated:
+
+![Upload comparison](screenshots/upload-comparison.png)
+
+**Pack files on the server:**
+
+<img src="screenshots/pack-dialog.png" alt="Pack dialog" width="397">
+
+**Google Drive connection:**
+
+<img src="screenshots/google-drive-dialog.png" alt="Google Drive connection" width="363">
 
 ---
 

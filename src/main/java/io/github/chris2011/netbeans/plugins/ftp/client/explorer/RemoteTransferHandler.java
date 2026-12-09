@@ -154,18 +154,18 @@ public final class RemoteTransferHandler extends TransferHandler {
                 UploadManager.upload(explorer.getFtpClient(), target, copy, explorer::refreshPath));
             return true;
         } catch (UnsupportedFlavorException | IOException e) {
-            RemoteErrors.show("Drag & Drop", "Ablegen fehlgeschlagen", e);
+            RemoteErrors.show("Drag & Drop", "Drop failed", e);
             return false;
         }
     }
 
     private void remoteDrop(RemoteSelection sel, String target, boolean move) {
         int count = sel.files().size();
-        String what = count == 1 ? "„" + sel.files().get(0).getName() + "“" : count + " Elemente";
+        String what = count == 1 ? "“" + sel.files().get(0).getName() + "”" : count + " items";
         if (move) {
             int answer = JOptionPane.showConfirmDialog(explorer,
-                what + " nach „" + target + "“ verschieben?\n\n(Strg beim Ziehen gedrückt halten = kopieren)",
-                "Verschieben", JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
+                "Move " + what + " to “" + target + "”?\n\n(Hold Ctrl while dragging to copy)",
+                "Move", JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
             if (answer != JOptionPane.OK_OPTION) {
                 return;
             }
@@ -238,14 +238,14 @@ public final class RemoteTransferHandler extends TransferHandler {
             if (downloaded == null) {
                 if (downloading) {
                     // asked again from inside the event loop that keeps the IDE responsive
-                    throw new IOException("Download läuft bereits");
+                    throw new IOException("A download is already running");
                 }
                 downloading = true;
                 File tempDir = Files.createTempDirectory("ftp-dnd-").toFile();
                 // The file manager may still copy after the drop: remove the files when the IDE exits
                 Runtime.getRuntime().addShutdownHook(new Thread(() -> RemoteTransfers.deleteRecursively(tempDir)));
                 AtomicBoolean cancelled = new AtomicBoolean();
-                ProgressHandle handle = ProgressHandle.createHandle("Lade für Drag & Drop herunter", () -> {
+                ProgressHandle handle = ProgressHandle.createHandle("Downloading for drag & drop", () -> {
                     cancelled.set(true);
                     return true;
                 });
@@ -257,7 +257,7 @@ public final class RemoteTransferHandler extends TransferHandler {
                         selection.source().getFtpClient(), selection.files(), tempDir, handle, cancelled));
                 } catch (IOException e) {
                     if (!cancelled.get()) {
-                        RemoteErrors.show("Herunterladen", "Dateien konnten nicht vom Server geladen werden", e);
+                        RemoteErrors.show("Download", "Could not download the files from the server", e);
                     }
                     throw e;
                 } finally {

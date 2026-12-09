@@ -41,8 +41,8 @@ public class FtpFileOpener {
                 }
                 tempFile.toFile().deleteOnExit();
             } catch (IOException ex) {
-                RemoteErrors.showAndNotify("Download fehlgeschlagen",
-                    "Datei " + ftpFile.getName() + " konnte nicht vom Server geladen werden", ex);
+                RemoteErrors.showAndNotify("Download failed",
+                    "Could not download " + ftpFile.getName() + " from the server", ex);
                 return;
             }
 
@@ -51,12 +51,12 @@ public class FtpFileOpener {
                 try {
                     FileObject fileObj = FileUtil.toFileObject(downloaded.toFile());
                     if (fileObj == null) {
-                        throw new IOException("Temporäre Datei nicht gefunden: " + downloaded);
+                        throw new IOException("Temporary file not found: " + downloaded);
                     }
                     DataObject dataObj = DataObject.find(fileObj);
                     OpenCookie openCookie = dataObj.getLookup().lookup(OpenCookie.class);
                     if (openCookie == null) {
-                        throw new IOException("Für diesen Dateityp ist kein Editor verfügbar");
+                        throw new IOException("No editor is available for this file type");
                     }
                     openCookie.open();
                     setupAutoSave(fileObj, ftpFile, ftpClient, downloaded);
@@ -69,8 +69,8 @@ public class FtpFileOpener {
                         NotificationDisplayer.Priority.LOW
                     );
                 } catch (IOException ex) {
-                    RemoteErrors.showAndNotify("Öffnen fehlgeschlagen",
-                        "Datei " + ftpFile.getName() + " konnte nicht im Editor geöffnet werden", ex);
+                    RemoteErrors.showAndNotify("Open failed",
+                        "Could not open " + ftpFile.getName() + " in the editor", ex);
                 }
             });
         });
@@ -98,9 +98,9 @@ public class FtpFileOpener {
             return;
         }
         if (!ftpClient.isConnected()) {
-            RemoteErrors.showAndNotify("Speichern fehlgeschlagen",
-                ftpFile.getName() + " konnte nicht auf den Server gespeichert werden",
-                new IOException("Verbindung getrennt. Bitte neu verbinden und erneut speichern."));
+            RemoteErrors.showAndNotify("Save failed",
+                "Could not save " + ftpFile.getName() + " to the server",
+                new IOException("Disconnected. Please reconnect and save again."));
             return;
         }
         try (InputStream in = Files.newInputStream(tempFile)) {
@@ -112,8 +112,8 @@ public class FtpFileOpener {
                 null
             ));
         } catch (IOException ex) {
-            RemoteErrors.showAndNotify("Speichern fehlgeschlagen",
-                ftpFile.getName() + " konnte nicht auf den Server gespeichert werden", ex);
+            RemoteErrors.showAndNotify("Save failed",
+                "Could not save " + ftpFile.getName() + " to the server", ex);
         }
     }
 }

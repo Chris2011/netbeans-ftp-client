@@ -108,16 +108,16 @@ public class GoogleDriveClient implements RemoteClient {
         } catch (Exception e) {
             LOG.log(Level.INFO, "Google Drive connection failed", e);
             driveService = null;
-            throw driveError("Google-Drive-Verbindung fehlgeschlagen", e);
+            throw driveError("Google Drive connection failed", e);
         }
     }
 
     private void showOAuthInfo() {
         SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
             null,
-            "Google Drive Anmeldung\n\n"
-                + "Der Browser wird zur Anmeldung geöffnet.\n"
-                + "Bitte mit dem Google-Konto anmelden und den Zugriff erlauben.",
+            "Google Drive login\n\n"
+                + "Your browser opens for the login.\n"
+                + "Please log in with your Google account and allow access.",
             "Google Drive Login",
             JOptionPane.INFORMATION_MESSAGE
         ));
@@ -127,9 +127,9 @@ public class GoogleDriveClient implements RemoteClient {
         // "Installed application" flow: own OAuth client of the connection, else the built-in one
         GoogleOAuthClient client = GoogleOAuthClient.forConnection(connection);
         if (client == null) {
-            throw new RemoteException("Google-Drive-Verbindung nicht eingerichtet",
-                "Bitte in den Verbindungseinstellungen Client-ID und Client-Secret der eigenen OAuth-App "
-                    + "(Google Cloud Console, Typ \"Desktop-App\") eintragen.");
+            throw new RemoteException("Google Drive connection is not set up",
+                "Please enter the client ID and client secret of your own OAuth app in the connection settings "
+                    + "(Google Cloud Console, type \"Desktop app\").");
         }
         String clientId = client.getClientId();
         GoogleClientSecrets.Details details = new GoogleClientSecrets.Details()
@@ -139,7 +139,7 @@ public class GoogleDriveClient implements RemoteClient {
 
         java.io.File tokenDir = new java.io.File(System.getProperty("user.home"), ".netbeans-ftp-client/tokens");
         if (!tokenDir.exists() && !tokenDir.mkdirs()) {
-            throw new IOException("Token-Verzeichnis konnte nicht erstellt werden: " + tokenDir);
+            throw new IOException("Could not create token directory: " + tokenDir);
         }
 
         GoogleAuthorizationCodeFlow flow = new GoogleAuthorizationCodeFlow.Builder(
@@ -208,7 +208,7 @@ public class GoogleDriveClient implements RemoteClient {
             } while (pageToken != null);
             return ftpFiles;
         } catch (IOException e) {
-            throw driveError("Verzeichnis konnte nicht gelesen werden: " + dir, e);
+            throw driveError("Could not read directory: " + dir, e);
         }
     }
 
@@ -249,15 +249,15 @@ public class GoogleDriveClient implements RemoteClient {
             String fileId = resolveId(path);
             String mime = mimeCache.get(path);
             if (mime != null && mime.startsWith(GOOGLE_APPS_PREFIX)) {
-                throw new RemoteException("Download fehlgeschlagen: " + path,
-                    "Google-Docs/Sheets/Slides-Dokumente können nicht direkt heruntergeladen werden");
+                throw new RemoteException("Download failed: " + path,
+                    "Google Docs/Sheets/Slides documents cannot be downloaded directly");
             }
             try (InputStream inputStream = driveService.files().get(fileId).executeMediaAsInputStream()) {
                 inputStream.transferTo(outputStream);
             }
             return true;
         } catch (IOException e) {
-            throw driveError("Download fehlgeschlagen: " + path, e);
+            throw driveError("Download failed: " + path, e);
         }
     }
 
@@ -289,7 +289,7 @@ public class GoogleDriveClient implements RemoteClient {
             mimeCache.put(path, file.getMimeType() != null ? file.getMimeType() : "application/octet-stream");
             return true;
         } catch (IOException e) {
-            throw driveError("Upload fehlgeschlagen: " + path, e);
+            throw driveError("Upload failed: " + path, e);
         }
     }
 
@@ -307,7 +307,7 @@ public class GoogleDriveClient implements RemoteClient {
             idCache.put(dir, folder.getId());
             mimeCache.put(dir, FOLDER_MIME);
         } catch (IOException e) {
-            throw driveError("Verzeichnis konnte nicht erstellt werden: " + dir, e);
+            throw driveError("Could not create directory: " + dir, e);
         }
     }
 
@@ -337,7 +337,7 @@ public class GoogleDriveClient implements RemoteClient {
             idCache.keySet().removeIf(k -> k.equals(norm) || k.startsWith(norm + "/"));
             mimeCache.keySet().removeIf(k -> k.equals(norm) || k.startsWith(norm + "/"));
         } catch (IOException e) {
-            throw driveError("Löschen fehlgeschlagen: " + norm, e);
+            throw driveError("Delete failed: " + norm, e);
         }
     }
 
@@ -363,7 +363,7 @@ public class GoogleDriveClient implements RemoteClient {
             idCache.put(dst, moved.getId());
             mimeCache.put(dst, moved.getMimeType());
         } catch (IOException e) {
-            throw driveError("Verschieben fehlgeschlagen: " + src + " -> " + dst, e);
+            throw driveError("Move failed: " + src + " -> " + dst, e);
         }
     }
 
@@ -386,7 +386,7 @@ public class GoogleDriveClient implements RemoteClient {
 
     private void requireConnected() throws IOException {
         if (!isConnected()) {
-            throw new IOException("Nicht mit Google Drive verbunden");
+            throw new IOException("Not connected to Google Drive");
         }
     }
 
@@ -402,7 +402,7 @@ public class GoogleDriveClient implements RemoteClient {
         String parentId = resolveId(parentOf(norm));
         File child = findChild(parentId, nameOf(norm));
         if (child == null) {
-            throw new RemoteException("Nicht gefunden: " + norm, "Google Drive: Datei oder Ordner existiert nicht");
+            throw new RemoteException("Not found: " + norm, "Google Drive: file or folder does not exist");
         }
         idCache.put(norm, child.getId());
         mimeCache.put(norm, child.getMimeType());

@@ -130,7 +130,7 @@ public interface RemoteClient {
      * Append data to an existing remote file (used to resume interrupted uploads).
      */
     default void appendFile(String remotePath, InputStream inputStream) throws IOException {
-        throw new RemoteException("Fortsetzen von Uploads wird nicht unterstützt",
+        throw new RemoteException("Resuming uploads is not supported",
             getConnection().getProtocol().name());
     }
 
@@ -145,7 +145,7 @@ public interface RemoteClient {
      * Execute a shell command on the server.
      */
     default CommandResult executeCommand(String command) throws IOException {
-        throw new RemoteException("Server-Befehle werden nicht unterstützt",
+        throw new RemoteException("Server commands are not supported",
             getConnection().getProtocol().name());
     }
 

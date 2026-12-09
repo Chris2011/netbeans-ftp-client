@@ -117,7 +117,7 @@ public final class PhpHelperE2E {
                 PhpArchiveHelper.extract(client, "/", "evil.zip");
                 throw new AssertionError("zip slip was extracted");
             } catch (RemoteException e) {
-                assertTrue(e.getServerMessage().contains("Unsicherer Pfad"), e.getServerMessage());
+                assertTrue(e.getServerMessage().contains("Unsafe path"), e.getServerMessage());
                 assertTrue(!new File(root.getParentFile(), "evil.txt").exists(), "evil.txt written outside");
                 noHelperLeft();
                 return "refused: " + e.getServerMessage();

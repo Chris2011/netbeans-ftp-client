@@ -20,37 +20,37 @@ import org.openide.util.NbBundle.Messages;
     "LBL_Server=Server:",
     "LBL_Port=Port:",
     "LBL_Url=URL:",
-    "LBL_Username=Benutzername:",
-    "LBL_Password=Passwort:",
-    "LBL_Anonymous=Anonymer Login",
-    "LBL_SavePassword=Passwort speichern",
-    "LBL_Advanced=Erweiterte Optionen",
-    "LBL_AdvancedTitle=Erweiterte Optionen",
-    "LBL_PassiveMode=Passiven Modus verwenden",
-    "LBL_ConnectionName=Verbindungsname:",
-    "LBL_PhpHelper=PHP-Helfer zum Packen/Entpacken (FTP, WebDAV)",
-    "HINT_PhpHelper=<html>Ohne SSH-Zugang l\u00e4dt das Plugin kurzzeitig ein PHP-Skript hoch, ruft es \u00fcber die Web-Adresse auf und l\u00f6scht es danach wieder.</html>",
-    "LBL_WebUrl=Web-Adresse:",
-    "LBL_WebRoot=Server-Ordner dazu:",
-    "HINT_WebUrl=\u00d6ffentliche Adresse der Website, z.B. https://example.com",
-    "HINT_WebRoot=Ordner auf dem Server, der unter der Web-Adresse erreichbar ist, z.B. /example.com",
-    "URL_GoogleDrive=https://www.googleapis.com/drive/v3 (Anmeldung im Browser)",
-    "HINT_GoogleClient=<html><body style='width:320px'>Google Drive braucht eine eigene OAuth-App: In der Google Cloud Console "
-        + "die <b>Google Drive API</b> aktivieren, beim Zustimmungsbildschirm das eigene Konto als Testnutzer eintragen "
-        + "und einen OAuth-Client vom Typ <b>Desktop-App</b> anlegen.</body></html>",
-    "HINT_GoogleClientOptional=<html><body style='width:320px'>Optional: eigene OAuth-App (Google Cloud Console, Typ "
-        + "<b>Desktop-App</b>) statt der eingebauten, z.B. wenn Google die Anmeldung wegen der Nutzergrenze ablehnt. "
-        + "Leer lassen für die eingebaute App.</body></html>",
-    "ERR_GoogleClientIncomplete=Google Drive: Bitte Client-ID und Client-Secret angeben (oder beide leer lassen).",
-    "LBL_GoogleClientId=Client-ID:",
-    "LBL_GoogleClientSecret=Client-Secret:",
-    "LBL_GoogleConsole=Google Cloud Console öffnen",
+    "LBL_Username=Username:",
+    "LBL_Password=Password:",
+    "LBL_Anonymous=Anonymous login",
+    "LBL_SavePassword=Save password",
+    "LBL_Advanced=Advanced options",
+    "LBL_AdvancedTitle=Advanced options",
+    "LBL_PassiveMode=Use passive mode",
+    "LBL_ConnectionName=Connection name:",
+    "LBL_PhpHelper=PHP helper for packing/unpacking (FTP, WebDAV)",
+    "HINT_PhpHelper=<html>Without SSH access the plugin temporarily uploads a PHP script, calls it via the web address and deletes it afterwards.</html>",
+    "LBL_WebUrl=Web address:",
+    "LBL_WebRoot=Server folder:",
+    "HINT_WebUrl=Public address of the website, e.g. https://example.com",
+    "HINT_WebRoot=Folder on the server that the web address points to, e.g. /example.com",
+    "URL_GoogleDrive=https://www.googleapis.com/drive/v3 (login in the browser)",
+    "HINT_GoogleClient=<html><body style='width:320px'>Google Drive needs your own OAuth app: In the Google Cloud Console "
+        + "enable the <b>Google Drive API</b>, add your account as a test user on the consent screen "
+        + "and create an OAuth client of type <b>Desktop app</b>.</body></html>",
+    "HINT_GoogleClientOptional=<html><body style='width:320px'>Optional: your own OAuth app (Google Cloud Console, type "
+        + "<b>Desktop app</b>) instead of the built-in one, e.g. if Google rejects the login because of the user limit. "
+        + "Leave empty to use the built-in app.</body></html>",
+    "ERR_GoogleClientIncomplete=Google Drive: Please enter client ID and client secret (or leave both empty).",
+    "LBL_GoogleClientId=Client ID:",
+    "LBL_GoogleClientSecret=Client secret:",
+    "LBL_GoogleConsole=Open Google Cloud Console",
     "URL_GoogleConsole=https://console.cloud.google.com/apis/credentials",
-    "ERR_GoogleClientMissing=Google Drive: Bitte Client-ID und Client-Secret der eigenen OAuth-App angeben.",
-    "ERR_ServerMissing=Bitte einen Server angeben.",
-    "ERR_UserMissing=Bitte einen Benutzernamen angeben.",
-    "ERR_WebHelperIncomplete=PHP-Helfer: Bitte Web-Adresse und Server-Ordner angeben (oder beide leer lassen).",
-    "ERR_WebUrlInvalid=PHP-Helfer: Die Web-Adresse muss mit http:// oder https:// beginnen."
+    "ERR_GoogleClientMissing=Google Drive: Please enter the client ID and client secret of your own OAuth app.",
+    "ERR_ServerMissing=Please enter a server.",
+    "ERR_UserMissing=Please enter a username.",
+    "ERR_WebHelperIncomplete=PHP helper: Please enter web address and server folder (or leave both empty).",
+    "ERR_WebUrlInvalid=PHP helper: The web address must start with http:// or https://."
 })
 public final class ConnectionPanel extends javax.swing.JPanel {
 

@@ -34,12 +34,12 @@ import org.openide.util.NbBundle.Messages;
  * check boxes.
  */
 @Messages({
-    "HINT_Compare=<html>Ein Teil existiert bereits auf dem Server. Fehlende und unvollst\u00e4ndige Dateien sind vorausgew\u00e4hlt.<br>Ordner werden beim Aufklappen sofort, sonst im Hintergrund verglichen.</html>",
-    "BTN_SelectMissing=Fehlende ausw\u00e4hlen",
-    "BTN_SelectAll=Alles ausw\u00e4hlen",
-    "BTN_SelectNone=Nichts ausw\u00e4hlen",
-    "LBL_Resume=Unvollst\u00e4ndige Dateien fortsetzen statt neu \u00fcbertragen",
-    "HINT_ResumeUnsupported=Vom Protokoll nicht unterst\u00fctzt - unvollst\u00e4ndige Dateien werden neu \u00fcbertragen",
+    "HINT_Compare=<html>Some of these files already exist on the server. Missing and incomplete files are preselected.<br>Folders are compared when you expand them, otherwise in the background.</html>",
+    "BTN_SelectMissing=Select missing",
+    "BTN_SelectAll=Select all",
+    "BTN_SelectNone=Select none",
+    "LBL_Resume=Resume incomplete files instead of transferring them again",
+    "HINT_ResumeUnsupported=Not supported by the protocol - incomplete files are transferred again",
     "COL_Name=Name"
 })
 final class UploadComparePanel extends JPanel {
@@ -153,23 +153,23 @@ final class UploadComparePanel extends JPanel {
         int[] selected = new int[1];
         count(root, counts, selected);
         StringBuilder sb = new StringBuilder("<html>");
-        sb.append("<font color='#C62828'>Fehlend: ").append(counts[UploadItem.Status.MISSING.ordinal()]).append("</font>")
-            .append(" &nbsp;·&nbsp; <font color='#E67E00'>Unvollständig: ")
+        sb.append("<font color='#C62828'>Missing: ").append(counts[UploadItem.Status.MISSING.ordinal()]).append("</font>")
+            .append(" &nbsp;·&nbsp; <font color='#E67E00'>Incomplete: ")
             .append(counts[UploadItem.Status.INCOMPLETE.ordinal()]).append("</font>")
-            .append(" &nbsp;·&nbsp; <font color='#388E3C'>Übertragen: ")
+            .append(" &nbsp;·&nbsp; <font color='#388E3C'>Transferred: ")
             .append(counts[UploadItem.Status.COMPLETE.ordinal()]).append("</font>");
         if (counts[UploadItem.Status.DIFFERENT.ordinal()] > 0) {
-            sb.append(" &nbsp;·&nbsp; Abweichend: ").append(counts[UploadItem.Status.DIFFERENT.ordinal()]);
+            sb.append(" &nbsp;·&nbsp; Different: ").append(counts[UploadItem.Status.DIFFERENT.ordinal()]);
         }
         if (counts[UploadItem.Status.FAILED.ordinal()] > 0) {
-            sb.append(" &nbsp;·&nbsp; Fehler: ").append(counts[UploadItem.Status.FAILED.ordinal()]);
+            sb.append(" &nbsp;·&nbsp; Errors: ").append(counts[UploadItem.Status.FAILED.ordinal()]);
         }
-        sb.append(" &nbsp;·&nbsp; <b>Ausgewählt: ").append(selected[0]).append("</b>");
+        sb.append(" &nbsp;·&nbsp; <b>Selected: ").append(selected[0]).append("</b>");
         int pending = comparator.pendingCount();
         if (pending > 0) {
-            sb.append(" &nbsp;·&nbsp; <i>vergleiche … (").append(pending).append(" Ordner offen)</i>");
+            sb.append(" &nbsp;·&nbsp; <i>comparing … (").append(pending).append(" folder(s) left)</i>");
         }
-        sb.append("<br><small>Zählung der bisher geladenen Einträge; fehlende Ordner zählen als ein Eintrag.</small></html>");
+        sb.append("<br><small>Counts the entries loaded so far; a missing folder counts as one entry.</small></html>");
         lblSummary.setText(sb.toString());
     }
 
@@ -281,9 +281,9 @@ final class UploadComparePanel extends JPanel {
         @Override
         public String getColumnName(int column) {
             return switch (column) {
-                case 0 -> "Hochladen";
+                case 0 -> "Upload";
                 case 1 -> "Status";
-                case 2 -> "Lokal";
+                case 2 -> "Local";
                 case 3 -> "Server";
                 default -> "";
             };

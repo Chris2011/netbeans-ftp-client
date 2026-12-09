@@ -28,7 +28,7 @@ final class SessionReuseFtpsClient extends FTPSClient {
             context.init(null, null, null); // JDK trust store: server certificates are validated
             return new SessionReuseFtpsClient(context);
         } catch (GeneralSecurityException e) {
-            throw new IOException("TLS nicht verfügbar: " + e.getMessage(), e);
+            throw new IOException("TLS not available: " + e.getMessage(), e);
         }
     }
 

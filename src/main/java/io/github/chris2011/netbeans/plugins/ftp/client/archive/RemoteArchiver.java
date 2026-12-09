@@ -106,21 +106,21 @@ public final class RemoteArchiver {
         }
         ArchiveOptionsPanel panel = new ArchiveOptionsPanel();
         panel.setup(files.size() == 1
-                ? "\u201e" + files.get(0).getName() + "\u201c packen"
-                : files.size() + " Elemente packen",
-            files.size() == 1 ? files.get(0).getName() : "archiv",
+                ? "Pack \u201c" + files.get(0).getName() + "\u201d"
+                : "Pack " + files.size() + " items",
+            files.size() == 1 ? files.get(0).getName() : "archive",
             formats,
-            method == Method.SSH ? "Ausführung über SSH" : "Ausführung über den PHP-Helfer ("
+            method == Method.SSH ? "Runs via SSH" : "Runs via the PHP helper ("
                 + client.getConnection().getWebUrl() + ")");
 
-        DialogDescriptor dd = new DialogDescriptor(panel, "Auf dem Server packen");
+        DialogDescriptor dd = new DialogDescriptor(panel, "Pack on the server");
         if (DialogDisplayer.getDefault().notify(dd) != DialogDescriptor.OK_OPTION) {
             return;
         }
         Format format = panel.getFormat();
         String baseName = panel.getArchiveName();
         if (format == null || baseName.isEmpty() || baseName.contains("/") || baseName.contains("\\")) {
-            RemoteErrors.showMessage("Packen", "Ungültiger Archivname: " + baseName, NotifyDescriptor.WARNING_MESSAGE);
+            RemoteErrors.showMessage("Pack", "Invalid archive name: " + baseName, NotifyDescriptor.WARNING_MESSAGE);
             return;
         }
         String archiveName = baseName.toLowerCase(Locale.ROOT).endsWith(format.extension)
@@ -131,7 +131,7 @@ public final class RemoteArchiver {
             for (FtpFile f : files) {
                 itemNames.add(f.getName());
             }
-            runPhp(directory, "Packe " + archiveName, "Packen von " + archiveName + " fehlgeschlagen", onSuccess,
+            runPhp(directory, "Packing " + archiveName, "Packing " + archiveName + " failed", onSuccess,
                 () -> PhpArchiveHelper.compress(client, directory, itemNames, archiveName, format));
             return;
         }
@@ -152,8 +152,8 @@ public final class RemoteArchiver {
             case TAR -> "tar -cf " + archive + " --" + names;
         };
         run(client, directory, format.tool, packCommand,
-            "Packe " + archiveName, "Packen von " + archiveName + " fehlgeschlagen",
-            archiveName + " wurde erstellt", onSuccess);
+            "Packing " + archiveName, "Packing " + archiveName + " failed",
+            archiveName + " was created", onSuccess);
     }
 
     /**
@@ -162,9 +162,9 @@ public final class RemoteArchiver {
     public static void extract(FtpClient client, FtpFile archiveFile, Consumer<String> onSuccess) {
         String[] cmd = extractCommand(archiveFile.getName());
         if (cmd == null) {
-            RemoteErrors.showMessage("Entpacken",
-                "„" + archiveFile.getName() + "“ ist kein unterstütztes Archiv.\n\n"
-                    + "Unterstützt: .zip, .tar, .tar.gz/.tgz, .tar.bz2/.tbz2, .tar.xz/.txz, .gz, .bz2, .xz, .7z, .rar",
+            RemoteErrors.showMessage("Unpack",
+                "“" + archiveFile.getName() + "” is not a supported archive.\n\n"
+                    + "Supported: .zip, .tar, .tar.gz/.tgz, .tar.bz2/.tbz2, .tar.xz/.txz, .gz, .bz2, .xz, .7z, .rar",
                 NotifyDescriptor.WARNING_MESSAGE);
             return;
         }
@@ -174,20 +174,20 @@ public final class RemoteArchiver {
         String directory = archiveFile.getParentPath() == null ? "/" : archiveFile.getParentPath();
         if (method(client) == Method.PHP) {
             if (!PhpArchiveHelper.canExtract(archiveFile.getName())) {
-                RemoteErrors.showMessage("Entpacken",
-                    "„" + archiveFile.getName() + "“ kann der PHP-Helfer nicht entpacken.\n\n"
-                        + "Unterstützt: .zip, .tar, .tar.gz/.tgz, .tar.bz2/.tbz2, .gz",
+                RemoteErrors.showMessage("Unpack",
+                    "The PHP helper cannot unpack “" + archiveFile.getName() + "”.\n\n"
+                        + "Supported: .zip, .tar, .tar.gz/.tgz, .tar.bz2/.tbz2, .gz",
                     NotifyDescriptor.WARNING_MESSAGE);
                 return;
             }
-            runPhp(directory, "Entpacke " + archiveFile.getName(),
-                "Entpacken von " + archiveFile.getName() + " fehlgeschlagen", onSuccess,
+            runPhp(directory, "Unpacking " + archiveFile.getName(),
+                "Unpacking " + archiveFile.getName() + " failed", onSuccess,
                 () -> PhpArchiveHelper.extract(client, directory, archiveFile.getName()));
             return;
         }
         run(client, directory, cmd[0], cmd[1],
-            "Entpacke " + archiveFile.getName(), "Entpacken von " + archiveFile.getName() + " fehlgeschlagen",
-            archiveFile.getName() + " wurde entpackt", onSuccess);
+            "Unpacking " + archiveFile.getName(), "Unpacking " + archiveFile.getName() + " failed",
+            archiveFile.getName() + " was unpacked", onSuccess);
     }
 
     /**
@@ -236,18 +236,18 @@ public final class RemoteArchiver {
 
     private static boolean checkSupported(FtpClient client) {
         if (!client.isConnected()) {
-            RemoteErrors.showMessage("Packen/Entpacken", "Nicht verbunden.", NotifyDescriptor.WARNING_MESSAGE);
+            RemoteErrors.showMessage("Pack/Unpack", "Not connected.", NotifyDescriptor.WARNING_MESSAGE);
             return false;
         }
         if (method(client) == Method.NONE) {
             Protocol protocol = client.getConnection().getProtocol();
-            RemoteErrors.showMessage("Packen/Entpacken nicht eingerichtet",
-                "Über " + protocol.name() + " kann der Server keine Befehle ausführen.\n\n"
-                    + "Möglichkeiten:\n"
-                    + "• PHP-Helfer einrichten: Verbindung bearbeiten → Erweiterte Optionen → "
-                    + "Web-Adresse (z.B. https://example.com) und den passenden Server-Ordner "
-                    + "(z.B. /example.com) eintragen. Voraussetzung: PHP auf dem Webspace.\n"
-                    + "• Oder eine SFTP-Verbindung verwenden, falls SSH-Zugang vorhanden ist.",
+            RemoteErrors.showMessage("Pack/Unpack is not set up",
+                "The server cannot run commands via " + protocol.name() + ".\n\n"
+                    + "Options:\n"
+                    + "• Set up the PHP helper: Edit connection → Advanced options → "
+                    + "enter the web address (e.g. https://example.com) and the matching server folder "
+                    + "(e.g. /example.com). Requires PHP on the web space.\n"
+                    + "• Or use an SFTP connection if SSH access is available.",
                 NotifyDescriptor.INFORMATION_MESSAGE);
             return false;
         }
@@ -257,8 +257,8 @@ public final class RemoteArchiver {
     private static void run(FtpClient client, String directory, String tool, String command,
             String progressText, String failureText, String successText, Consumer<String> onSuccess) {
         // Check the tool first so a missing program yields a clear message instead of "command not found"
-        String script = "command -v " + tool + " >/dev/null 2>&1 || { echo \"Das Programm '" + tool
-            + "' ist auf dem Server nicht installiert.\" >&2; exit " + EXIT_TOOL_MISSING + "; }; "
+        String script = "command -v " + tool + " >/dev/null 2>&1 || { echo \"The program '" + tool
+            + "' is not installed on the server.\" >&2; exit " + EXIT_TOOL_MISSING + "; }; "
             + "cd " + quote(directory) + " && " + command;
 
         RP.post(() -> {
@@ -268,13 +268,13 @@ public final class RemoteArchiver {
             try {
                 CommandResult result = client.executeCommand(script);
                 if (result.exitCode() == EXIT_TOOL_MISSING) {
-                    RemoteErrors.showMessage("Funktion auf dem Server nicht verfügbar",
+                    RemoteErrors.showMessage("Not available on the server",
                         failureText + ".\n\n" + nonEmpty(result.output(),
-                            "Das Programm '" + tool + "' ist auf dem Server nicht verfügbar."),
+                            "The program '" + tool + "' is not available on the server."),
                         NotifyDescriptor.WARNING_MESSAGE);
                 } else if (!result.isSuccess()) {
-                    RemoteErrors.show("Fehler auf dem Server", failureText,
-                        new RemoteException("Befehl beendet mit Code " + result.exitCode(), result.output()));
+                    RemoteErrors.show("Server error", failureText,
+                        new RemoteException("Command exited with code " + result.exitCode(), result.output()));
                 } else {
                     StatusDisplayer.getDefault().setStatusText(successText);
                     if (onSuccess != null) {
@@ -282,7 +282,7 @@ public final class RemoteArchiver {
                     }
                 }
             } catch (IOException e) {
-                RemoteErrors.show("Fehler auf dem Server", failureText, e);
+                RemoteErrors.show("Server error", failureText, e);
             } finally {
                 handle.finish();
             }
@@ -306,7 +306,7 @@ public final class RemoteArchiver {
                     onSuccess.accept(directory);
                 }
             } catch (IOException e) {
-                RemoteErrors.show("Fehler auf dem Server", failureText, e);
+                RemoteErrors.show("Server error", failureText, e);
             } finally {
                 handle.finish();
             }

@@ -128,17 +128,17 @@ public class SftpClient implements RemoteClient {
 
         } catch (JSchException e) {
             closeQuietly();
-            throw new RemoteException("SFTP-Verbindung fehlgeschlagen", translateJSch(e), e);
+            throw new RemoteException("SFTP connection failed", translateJSch(e), e);
         }
     }
 
     private static String translateJSch(JSchException e) {
         String msg = e.getMessage() == null ? "" : e.getMessage();
         if (msg.contains("Auth fail") || msg.contains("Auth cancel")) {
-            return "Anmeldung fehlgeschlagen (Benutzername, Passwort oder Schlüssel falsch): " + msg;
+            return "Login failed (wrong username, password or key): " + msg;
         }
         if (msg.contains("reject HostKey") || msg.contains("HostKey has been changed")) {
-            return "Host-Schlüssel wurde nicht akzeptiert: " + msg;
+            return "Host key was not accepted: " + msg;
         }
         return msg;
     }
@@ -211,7 +211,7 @@ public class SftpClient implements RemoteClient {
             return result;
 
         } catch (SftpException e) {
-            throw sftpError("Verzeichnis konnte nicht gelesen werden: " + path, e);
+            throw sftpError("Could not read directory: " + path, e);
         }
     }
 
@@ -232,7 +232,7 @@ public class SftpClient implements RemoteClient {
         try {
             return sftpChannel.pwd();
         } catch (SftpException e) {
-            throw sftpError("Aktuelles Verzeichnis unbekannt", e);
+            throw sftpError("Current directory unknown", e);
         }
     }
 
@@ -243,7 +243,7 @@ public class SftpClient implements RemoteClient {
             sftpChannel.get(remotePath, outputStream);
             return true;
         } catch (SftpException e) {
-            throw sftpError("Download fehlgeschlagen: " + remotePath, e);
+            throw sftpError("Download failed: " + remotePath, e);
         }
     }
 
@@ -254,7 +254,7 @@ public class SftpClient implements RemoteClient {
             sftpChannel.put(inputStream, remotePath, ChannelSftp.OVERWRITE);
             return true;
         } catch (SftpException e) {
-            throw sftpError("Upload fehlgeschlagen: " + remotePath, e);
+            throw sftpError("Upload failed: " + remotePath, e);
         }
     }
 
@@ -269,7 +269,7 @@ public class SftpClient implements RemoteClient {
         try {
             sftpChannel.put(inputStream, remotePath, ChannelSftp.APPEND);
         } catch (SftpException e) {
-            throw sftpError("Upload konnte nicht fortgesetzt werden: " + remotePath, e);
+            throw sftpError("Could not resume upload: " + remotePath, e);
         }
     }
 
@@ -279,7 +279,7 @@ public class SftpClient implements RemoteClient {
         try {
             sftpChannel.mkdir(path);
         } catch (SftpException e) {
-            throw sftpError("Verzeichnis konnte nicht erstellt werden: " + path, e);
+            throw sftpError("Could not create directory: " + path, e);
         }
     }
 
@@ -289,7 +289,7 @@ public class SftpClient implements RemoteClient {
         try {
             sftpChannel.rm(path);
         } catch (SftpException e) {
-            throw sftpError("Löschen fehlgeschlagen: " + path, e);
+            throw sftpError("Delete failed: " + path, e);
         }
     }
 
@@ -299,7 +299,7 @@ public class SftpClient implements RemoteClient {
         try {
             sftpChannel.rmdir(path);
         } catch (SftpException e) {
-            throw sftpError("Verzeichnis konnte nicht gelöscht werden: " + path, e);
+            throw sftpError("Could not delete directory: " + path, e);
         }
     }
 
@@ -309,7 +309,7 @@ public class SftpClient implements RemoteClient {
         try {
             sftpChannel.rename(from, to);
         } catch (SftpException e) {
-            throw sftpError("Verschieben fehlgeschlagen: " + from + " -> " + to, e);
+            throw sftpError("Move failed: " + from + " -> " + to, e);
         }
     }
 
@@ -326,7 +326,7 @@ public class SftpClient implements RemoteClient {
     public CommandResult executeCommand(String command) throws IOException {
         Session s = session;
         if (!connected || s == null || !s.isConnected()) {
-            throw new IOException("Nicht mit dem SFTP-Server verbunden");
+            throw new IOException("Not connected to the SFTP server");
         }
         ChannelExec channel = null;
         try {
@@ -342,20 +342,20 @@ public class SftpClient implements RemoteClient {
             long deadline = System.currentTimeMillis() + COMMAND_TIMEOUT_MS;
             while (!channel.isClosed()) {
                 if (System.currentTimeMillis() > deadline) {
-                    throw new RemoteException("Zeitüberschreitung beim Ausführen des Befehls", command);
+                    throw new RemoteException("The command timed out", command);
                 }
                 try {
                     Thread.sleep(100);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
-                    throw new IOException("Befehl abgebrochen", e);
+                    throw new IOException("Command cancelled", e);
                 }
             }
             return new CommandResult(channel.getExitStatus(),
                 out.toString(StandardCharsets.UTF_8),
                 err.toString(StandardCharsets.UTF_8));
         } catch (JSchException e) {
-            throw new RemoteException("Befehl konnte nicht ausgeführt werden", translateJSch(e), e);
+            throw new RemoteException("The command could not be run", translateJSch(e), e);
         } finally {
             if (channel != null) {
                 channel.disconnect();
@@ -383,9 +383,9 @@ public class SftpClient implements RemoteClient {
             if (connected) {
                 // Session dropped by the server
                 disconnect();
-                throw new RemoteException("Verbindung zum SFTP-Server verloren", "Session geschlossen");
+                throw new RemoteException("Connection to the SFTP server lost", "Session closed");
             }
-            throw new IOException("Nicht mit dem SFTP-Server verbunden");
+            throw new IOException("Not connected to the SFTP server");
         }
     }
 
@@ -393,23 +393,23 @@ public class SftpClient implements RemoteClient {
         String reason;
         switch (e.id) {
             case ChannelSftp.SSH_FX_NO_SUCH_FILE:
-                reason = "Datei oder Verzeichnis existiert nicht";
+                reason = "File or directory does not exist";
                 break;
             case ChannelSftp.SSH_FX_PERMISSION_DENIED:
-                reason = "Zugriff verweigert";
+                reason = "Permission denied";
                 break;
             case ChannelSftp.SSH_FX_OP_UNSUPPORTED:
-                reason = "Operation vom Server nicht unterstützt";
+                reason = "Operation not supported by the server";
                 break;
             case ChannelSftp.SSH_FX_NO_CONNECTION:
             case ChannelSftp.SSH_FX_CONNECTION_LOST:
-                reason = "Verbindung verloren";
+                reason = "Connection lost";
                 break;
             default:
-                reason = "SFTP-Fehler";
+                reason = "SFTP error";
         }
         String detail = e.getMessage() == null ? "" : e.getMessage();
-        return new RemoteException(action, reason + " (Code " + e.id + "): " + detail, e);
+        return new RemoteException(action, reason + " (code " + e.id + "): " + detail, e);
     }
 
     /**
@@ -444,8 +444,8 @@ public class SftpClient implements RemoteClient {
             Runnable ask = () -> {
                 int response = JOptionPane.showConfirmDialog(
                     null,
-                    message + "\n\nVerbindung trotzdem herstellen?",
-                    "SSH Host-Schlüssel prüfen",
+                    message + "\n\nConnect anyway?",
+                    "Verify SSH host key",
                     JOptionPane.YES_NO_OPTION,
                     JOptionPane.WARNING_MESSAGE
                 );
@@ -465,7 +465,7 @@ public class SftpClient implements RemoteClient {
 
         @Override
         public void showMessage(String message) {
-            RemoteErrors.showMessage("SSH-Meldung", message, JOptionPane.INFORMATION_MESSAGE);
+            RemoteErrors.showMessage("SSH message", message, JOptionPane.INFORMATION_MESSAGE);
         }
     }
 }

@@ -97,7 +97,7 @@ public class BaseFtpClient implements RemoteClient {
         ftpClient.connect(connection.getHost(), connection.getPort());
 
         if (!FTPReply.isPositiveCompletion(ftpClient.getReplyCode())) {
-            throw new RemoteException("Der FTP-Server hat die Verbindung abgelehnt", replyText());
+            throw new RemoteException("The FTP server refused the connection", replyText());
         }
         ftpClient.setSoTimeout(SOCKET_TIMEOUT_MS);
 
@@ -108,7 +108,7 @@ public class BaseFtpClient implements RemoteClient {
             password = "anonymous@";
         }
         if (!ftpClient.login(user, password == null ? "" : password)) {
-            throw new RemoteException("FTP-Anmeldung fehlgeschlagen", replyText());
+            throw new RemoteException("FTP login failed", replyText());
         }
         // Some servers (e.g. IIS, older FileZilla) need UTF-8 switched on; others ignore it
         ftpClient.sendCommand("OPTS", "UTF8 ON");
@@ -126,7 +126,7 @@ public class BaseFtpClient implements RemoteClient {
         }
 
         if (!ftpClient.setFileType(FTP.BINARY_FILE_TYPE)) {
-            throw new RemoteException("Binärmodus konnte nicht gesetzt werden", replyText());
+            throw new RemoteException("Could not switch to binary mode", replyText());
         }
 
         try {
@@ -189,7 +189,7 @@ public class BaseFtpClient implements RemoteClient {
         }
 
         if (!FTPReply.isPositiveCompletion(ftpClient.getReplyCode())) {
-            throw new RemoteException("Verzeichnis konnte nicht gelesen werden: " + path, replyText());
+            throw new RemoteException("Could not read directory: " + path, replyText());
         }
 
         List<FtpFile> result = new ArrayList<>();
@@ -219,7 +219,7 @@ public class BaseFtpClient implements RemoteClient {
         touch();
         if (fileNames == null) {
             if (!FTPReply.isPositiveCompletion(ftpClient.getReplyCode())) {
-                throw new RemoteException("Verzeichnis konnte nicht gelesen werden: " + path, replyText());
+                throw new RemoteException("Could not read directory: " + path, replyText());
             }
             return new ArrayList<>();
         }
@@ -253,7 +253,7 @@ public class BaseFtpClient implements RemoteClient {
             String pwd = ftpClient.printWorkingDirectory();
             touch();
             if (pwd == null) {
-                throw new RemoteException("Aktuelles Verzeichnis unbekannt", replyText());
+                throw new RemoteException("Current directory unknown", replyText());
             }
             return pwd;
         });
@@ -264,12 +264,12 @@ public class BaseFtpClient implements RemoteClient {
         ensureAlive();
         try {
             if (!ftpClient.retrieveFile(remotePath, outputStream)) {
-                throw new RemoteException("Download fehlgeschlagen: " + remotePath, replyText());
+                throw new RemoteException("Download failed: " + remotePath, replyText());
             }
             return true;
         } catch (FTPConnectionClosedException e) {
             markDisconnected();
-            throw new RemoteException("Verbindung vom Server getrennt", replyText(), e);
+            throw new RemoteException("Connection closed by the server", replyText(), e);
         } finally {
             touch();
         }
@@ -280,12 +280,12 @@ public class BaseFtpClient implements RemoteClient {
         ensureAlive();
         try {
             if (!ftpClient.storeFile(remotePath, inputStream)) {
-                throw new RemoteException("Upload fehlgeschlagen: " + remotePath, replyText());
+                throw new RemoteException("Upload failed: " + remotePath, replyText());
             }
             return true;
         } catch (FTPConnectionClosedException e) {
             markDisconnected();
-            throw new RemoteException("Verbindung vom Server getrennt", replyText(), e);
+            throw new RemoteException("Connection closed by the server", replyText(), e);
         } finally {
             touch();
         }
@@ -301,11 +301,11 @@ public class BaseFtpClient implements RemoteClient {
         ensureAlive();
         try {
             if (!ftpClient.appendFile(remotePath, inputStream)) {
-                throw new RemoteException("Upload konnte nicht fortgesetzt werden: " + remotePath, replyText());
+                throw new RemoteException("Could not resume upload: " + remotePath, replyText());
             }
         } catch (FTPConnectionClosedException e) {
             markDisconnected();
-            throw new RemoteException("Verbindung vom Server getrennt", replyText(), e);
+            throw new RemoteException("Connection closed by the server", replyText(), e);
         } finally {
             touch();
         }
@@ -317,7 +317,7 @@ public class BaseFtpClient implements RemoteClient {
             boolean ok = ftpClient.makeDirectory(path);
             touch();
             if (!ok) {
-                throw new RemoteException("Verzeichnis konnte nicht erstellt werden: " + path, replyText());
+                throw new RemoteException("Could not create directory: " + path, replyText());
             }
             return null;
         });
@@ -329,7 +329,7 @@ public class BaseFtpClient implements RemoteClient {
             boolean ok = ftpClient.deleteFile(path);
             touch();
             if (!ok) {
-                throw new RemoteException("Löschen fehlgeschlagen: " + path, replyText());
+                throw new RemoteException("Delete failed: " + path, replyText());
             }
             return null;
         });
@@ -341,7 +341,7 @@ public class BaseFtpClient implements RemoteClient {
             boolean ok = ftpClient.removeDirectory(path);
             touch();
             if (!ok) {
-                throw new RemoteException("Verzeichnis konnte nicht gelöscht werden: " + path, replyText());
+                throw new RemoteException("Could not delete directory: " + path, replyText());
             }
             return null;
         });
@@ -353,7 +353,7 @@ public class BaseFtpClient implements RemoteClient {
             boolean ok = ftpClient.rename(from, to);
             touch();
             if (!ok) {
-                throw new RemoteException("Verschieben fehlgeschlagen: " + from + " -> " + to, replyText());
+                throw new RemoteException("Move failed: " + from + " -> " + to, replyText());
             }
             return null;
         });
@@ -423,7 +423,7 @@ public class BaseFtpClient implements RemoteClient {
             openSession();
         } catch (IOException e) {
             markDisconnected();
-            throw new RemoteException("Verbindung zum Server verloren, erneutes Verbinden fehlgeschlagen",
+            throw new RemoteException("Connection to the server lost, reconnecting failed",
                 RemoteErrors.describe(e), e);
         }
     }
@@ -434,7 +434,7 @@ public class BaseFtpClient implements RemoteClient {
 
     private void requireConnected() throws IOException {
         if (!isConnected()) {
-            throw new IOException("Nicht mit dem FTP-Server verbunden");
+            throw new IOException("Not connected to the FTP server");
         }
     }
 

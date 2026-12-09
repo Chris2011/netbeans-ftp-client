@@ -107,7 +107,7 @@ public final class ExplorerE2E {
 
     static Object hiddenFiles() throws Exception {
         assertTrue(names(millerList(0)).contains(".htaccess"), "hidden file shown by default");
-        AbstractButton box = button("Versteckte Dateien");
+        AbstractButton box = button("Hidden files");
         push(box);
         waitFor(".htaccess hidden", () -> !names(millerList(0)).contains(".htaccess")
             && names(millerList(0)).contains("docs"), 10000);
@@ -185,15 +185,15 @@ public final class ExplorerE2E {
 
         SwingUtilities.invokeLater(() -> UploadManager.upload(tc.getFtpClient(), "/",
             List.of(local.toFile()), tc::refreshPath));
-        Dialog dialog = waitForDialog("Abgleich", 10000);
+        Dialog dialog = waitForDialog("Comparison", 10000);
         waitFor("comparison complete", () -> {
-            String s = labelText(dialog, "Ausgew");
-            return s != null && !s.contains("vergleiche") && s.contains("Fehlend: 2")
-                && s.contains("Unvollständig: 1") && s.contains("Übertragen: 1");
+            String s = labelText(dialog, "Selected");
+            return s != null && !s.contains("comparing") && s.contains("Missing: 2")
+                && s.contains("Incomplete: 1") && s.contains("Transferred: 1");
         }, 15000);
-        String summary = labelText(dialog, "Ausgew").replaceAll("<[^>]+>", "").replace("&nbsp;", " ");
+        String summary = labelText(dialog, "Selected").replaceAll("<[^>]+>", "").replace("&nbsp;", " ");
         pause();
-        push(button(dialog, "Hochladen"));
+        push(button(dialog, "Upload"));
         waitFor("upload finished", () -> new File(remoteSite, "sub/deep.txt").exists()
             && new File(remoteSite, "new.txt").exists()
             && new File(remoteSite, "partial.bin").length() == partial.length, 20000);
@@ -210,10 +210,10 @@ public final class ExplorerE2E {
         Rectangle cell = onEdt(() -> list.getCellBounds(index, index));
         new JListOperator(list).clickForPopup(cell.x + 10, cell.y + cell.height / 2);
         JMenuItem delete = waitForValue("context menu", () -> find(JMenuItem.class,
-            m -> m.isShowing() && m.getText().startsWith("Löschen")), 5000);
+            m -> m.isShowing() && m.getText().startsWith("Delete")), 5000);
         pause();
         new JMenuItemOperator(delete).push();
-        Dialog confirm = waitForDialog("Löschen", 5000);
+        Dialog confirm = waitForDialog("Delete", 5000);
         push(button(confirm, "Ja", "Yes"));
         waitFor("big.bin deleted on server", () -> !new File(serverRoot, "big.bin").exists(), 10000);
         waitFor("big.bin gone from view", () -> !names(millerList(0)).contains("big.bin"), 10000);

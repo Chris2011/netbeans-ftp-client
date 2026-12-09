@@ -58,7 +58,7 @@ public final class SftpE2E {
                     }
                 });
                 t.start();
-                Dialog d = waitForDialog("Host-Schl", 15000);
+                Dialog d = waitForDialog("host key", 15000);
                 push(button(d, "Ja", "Yes"));
                 t.join(20000);
                 if (error.get() != null) {
@@ -89,7 +89,7 @@ public final class SftpE2E {
                     client.downloadFile("/gibt-es-nicht.txt", new ByteArrayOutputStream());
                     throw new AssertionError("expected error");
                 } catch (RemoteException e) {
-                    assertTrue(e.getServerMessage().contains("existiert nicht"), e.getServerMessage());
+                    assertTrue(e.getServerMessage().contains("does not exist"), e.getServerMessage());
                     return e.getServerMessage();
                 }
             });
@@ -127,7 +127,7 @@ public final class SftpE2E {
                     FtpClient.getInstance(bad).connect();
                     throw new AssertionError("expected auth failure");
                 } catch (RemoteException e) {
-                    assertTrue(e.getServerMessage().contains("Anmeldung fehlgeschlagen"), e.getServerMessage());
+                    assertTrue(e.getServerMessage().contains("Login failed"), e.getServerMessage());
                     return e.getServerMessage();
                 } finally {
                     FtpClient.removeInstance(bad);

@@ -35,28 +35,28 @@ public final class RemoteErrors {
      */
     public static String describe(Throwable t) {
         if (t == null) {
-            return "Unbekannter Fehler";
+            return "Unknown error";
         }
         RemoteException remote = findCause(t, RemoteException.class);
         if (remote != null) {
-            StringBuilder sb = new StringBuilder(nonEmpty(remote.getMessage(), "Fehler"));
+            StringBuilder sb = new StringBuilder(nonEmpty(remote.getMessage(), "Error"));
             if (!remote.getServerMessage().isEmpty()) {
-                sb.append("\n\nAntwort des Servers:\n").append(remote.getServerMessage());
+                sb.append("\n\nServer response:\n").append(remote.getServerMessage());
             }
             return sb.toString();
         }
         UnknownHostException uhe = findCause(t, UnknownHostException.class);
         if (uhe != null) {
-            return "Unbekannter Host: " + uhe.getMessage();
+            return "Unknown host: " + uhe.getMessage();
         }
         if (findCause(t, ConnectException.class) != null) {
-            return "Verbindung abgelehnt: " + rootMessage(t);
+            return "Connection refused: " + rootMessage(t);
         }
         if (findCause(t, NoRouteToHostException.class) != null) {
-            return "Host nicht erreichbar: " + rootMessage(t);
+            return "Host unreachable: " + rootMessage(t);
         }
         if (findCause(t, SocketTimeoutException.class) != null) {
-            return "Zeitüberschreitung: Der Server antwortet nicht (" + rootMessage(t) + ")";
+            return "Timeout: the server does not respond (" + rootMessage(t) + ")";
         }
         // Collect distinct messages of the cause chain
         Set<String> messages = new LinkedHashSet<>();
@@ -82,7 +82,7 @@ public final class RemoteErrors {
      * Shows an error dialog (thread safe) and logs the failure.
      *
      * @param title  dialog title
-     * @param action what was attempted, e.g. "Upload von x fehlgeschlagen"
+     * @param action what was attempted, e.g. "Upload of x failed"
      * @param t      the failure
      */
     public static void show(String title, String action, Throwable t) {

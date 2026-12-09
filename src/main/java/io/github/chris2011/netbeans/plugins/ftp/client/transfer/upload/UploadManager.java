@@ -49,15 +49,15 @@ public final class UploadManager {
      */
     public static void chooseAndUpload(Component parent, FtpClient client, String remoteDir, Consumer<String> onFinished) {
         if (!client.isConnected()) {
-            RemoteErrors.showMessage("Hochladen", "Nicht verbunden.", NotifyDescriptor.WARNING_MESSAGE);
+            RemoteErrors.showMessage("Upload", "Not connected.", NotifyDescriptor.WARNING_MESSAGE);
             return;
         }
         Preferences prefs = NbPreferences.forModule(UploadManager.class);
         JFileChooser chooser = new JFileChooser(prefs.get(PREF_LAST_DIR, System.getProperty("user.home")));
-        chooser.setDialogTitle("Hochladen nach " + remoteDir);
+        chooser.setDialogTitle("Upload to " + remoteDir);
         chooser.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
         chooser.setMultiSelectionEnabled(true);
-        chooser.setApproveButtonText("Hochladen");
+        chooser.setApproveButtonText("Upload");
         if (chooser.showOpenDialog(parent) != JFileChooser.APPROVE_OPTION) {
             return;
         }
@@ -78,7 +78,7 @@ public final class UploadManager {
     public static void upload(FtpClient client, String remoteDir, List<File> files, Consumer<String> onFinished) {
         UploadItem root = UploadItem.createRoot(remoteDir, files);
         RP.post(() -> {
-            ProgressHandle handle = ProgressHandle.createHandle("Vergleiche mit " + remoteDir);
+            ProgressHandle handle = ProgressHandle.createHandle("Comparing with " + remoteDir);
             handle.start();
             handle.switchToIndeterminate();
             UploadComparator initial = new UploadComparator(client, () -> { });
@@ -86,7 +86,7 @@ public final class UploadManager {
                 // Compare the top level only; this tells whether anything exists already
                 initial.compare(root);
             } catch (IOException e) {
-                RemoteErrors.show("Hochladen", "Zielverzeichnis " + remoteDir + " konnte nicht gelesen werden", e);
+                RemoteErrors.show("Upload", "Could not read target directory " + remoteDir, e);
                 finished(onFinished, remoteDir);
                 return;
             } finally {
@@ -120,9 +120,9 @@ public final class UploadManager {
         UploadComparePanel panel = new UploadComparePanel(root, comparator, client.supportsAppend());
         panelRef[0] = panel;
 
-        String uploadOption = "Hochladen";
-        String cancelOption = "Abbrechen";
-        DialogDescriptor dd = new DialogDescriptor(panel, "Hochladen nach " + root.remotePath + " – Abgleich",
+        String uploadOption = "Upload";
+        String cancelOption = "Cancel";
+        DialogDescriptor dd = new DialogDescriptor(panel, "Upload to " + root.remotePath + " – Comparison",
             true, new Object[]{uploadOption, cancelOption}, uploadOption, DialogDescriptor.DEFAULT_ALIGN, null, null);
         Object result;
         try {
@@ -153,13 +153,13 @@ public final class UploadManager {
 
     private static void transfer(FtpClient mainClient, UploadItem root, boolean resume, Consumer<String> onFinished) {
         AtomicBoolean cancelled = new AtomicBoolean();
-        ProgressHandle handle = ProgressHandle.createHandle("Hochladen nach " + root.remotePath, () -> {
+        ProgressHandle handle = ProgressHandle.createHandle("Upload to " + root.remotePath, () -> {
             cancelled.set(true);
             return true;
         });
         handle.start();
         handle.switchToIndeterminate();
-        handle.progress("Bereite Übertragung vor …");
+        handle.progress("Preparing transfer …");
 
         // Own connection: browsing stays responsive while the upload runs
         FtpClient client = mainClient.openTransferClient();
@@ -184,7 +184,7 @@ public final class UploadManager {
                 }
             }
             if (ops.isEmpty()) {
-                StatusDisplayer.getDefault().setStatusText("Nichts zu übertragen – alles ist bereits auf dem Server.");
+                StatusDisplayer.getDefault().setStatusText("Nothing to transfer – everything is already on the server.");
                 if (errors.isEmpty()) {
                     return;
                 }
@@ -230,7 +230,7 @@ public final class UploadManager {
                         failedDir = item.remotePath + "/";
                     }
                     if (!client.isConnected()) {
-                        errors.add("Verbindung verloren – Übertragung abgebrochen.");
+                        errors.add("Connection lost – transfer aborted.");
                         break;
                     }
                 }
@@ -243,18 +243,18 @@ public final class UploadManager {
             }
         }
 
-        String summary = uploadedFiles + " Datei(en) nach " + root.remotePath + " hochgeladen"
-            + (cancelled.get() ? " (abgebrochen)" : "");
+        String summary = uploadedFiles + " file(s) uploaded to " + root.remotePath
+            + (cancelled.get() ? " (cancelled)" : "");
         StatusDisplayer.getDefault().setStatusText(summary);
         if (!errors.isEmpty()) {
-            RemoteErrors.showMessage("Hochladen – Fehler",
-                summary + ".\n\n" + errors.size() + " Fehler (Meldungen des Servers):\n\n"
+            RemoteErrors.showMessage("Upload – errors",
+                summary + ".\n\n" + errors.size() + " error(s) (server messages):\n\n"
                     + String.join("\n\n", errors)
-                    + "\n\nErneut hochladen zeigt die noch fehlenden Einträge an.",
+                    + "\n\nUpload again to see what is still missing.",
                 NotifyDescriptor.ERROR_MESSAGE);
         } else {
             SwingUtilities.invokeLater(() -> NotificationDisplayer.getDefault().notify(
-                "Hochladen abgeschlossen", FtpIcons.getNotificationIcon(), summary, null,
+                "Upload finished", FtpIcons.getNotificationIcon(), summary, null,
                 NotificationDisplayer.Priority.LOW));
         }
     }
@@ -272,7 +272,7 @@ public final class UploadManager {
                 return;
             }
             if (dir.status == UploadItem.Status.DIFFERENT && !dir.remoteExists) {
-                errors.add(dir.remotePath + "\n    übersprungen: " + dir.detail);
+                errors.add(dir.remotePath + "\n    skipped: " + dir.detail);
                 return;
             }
             if (!dir.remoteExists) {
@@ -298,8 +298,8 @@ public final class UploadManager {
                 plan(kid, resume, ops, comparator, errors, cancelled);
             } else if (kid.selected) {
                 if (kid.status == UploadItem.Status.DIFFERENT && kid.detail != null
-                        && kid.detail.contains("Ordner")) {
-                    errors.add(kid.remotePath + "\n    übersprungen: " + kid.detail);
+                        && kid.detail.contains("folder")) {
+                    errors.add(kid.remotePath + "\n    skipped: " + kid.detail);
                     continue;
                 }
                 long offset = 0;
@@ -326,7 +326,7 @@ public final class UploadManager {
                 while (skipped < op.offset()) {
                     long n = raw.skip(op.offset() - skipped);
                     if (n <= 0) {
-                        throw new IOException("Lokale Datei kürzer als erwartet: " + item.local);
+                        throw new IOException("Local file is shorter than expected: " + item.local);
                     }
                     skipped += n;
                 }
@@ -336,7 +336,7 @@ public final class UploadManager {
             }
         }
         if (cancelled.get()) {
-            throw new InterruptedIOException("abgebrochen");
+            throw new InterruptedIOException("cancelled");
         }
     }
 
@@ -374,7 +374,7 @@ public final class UploadManager {
 
         private void check() throws InterruptedIOException {
             if (cancelled.get()) {
-                throw new InterruptedIOException("Übertragung abgebrochen");
+                throw new InterruptedIOException("transfer cancelled");
             }
         }
     }

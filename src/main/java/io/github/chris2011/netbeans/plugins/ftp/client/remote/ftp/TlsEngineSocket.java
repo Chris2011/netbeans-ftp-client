@@ -101,7 +101,7 @@ final class TlsEngineSocket extends Socket {
                 case NEED_WRAP -> wrap(ByteBuffer.allocate(0));
                 case NEED_UNWRAP, NEED_UNWRAP_AGAIN -> {
                     if (!unwrapOnce()) {
-                        throw new EOFException("TLS-Handshake: Verbindung vom Server geschlossen");
+                        throw new EOFException("TLS handshake: connection closed by the server");
                     }
                 }
                 case NEED_TASK -> {
@@ -181,7 +181,7 @@ final class TlsEngineSocket extends Socket {
                         return false;
                     }
                 }
-                default -> throw new SSLException("Unerwarteter TLS-Status: " + r.getStatus());
+                default -> throw new SSLException("Unexpected TLS status: " + r.getStatus());
             }
         }
     }

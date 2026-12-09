@@ -104,7 +104,7 @@ final class PhpArchiveHelper {
         } catch (IOException e) {
             String reply = e instanceof RemoteException re && !re.getServerMessage().isEmpty()
                 ? re.getServerMessage() : e.getMessage();
-            throw new RemoteException("PHP-Helfer konnte nicht hochgeladen werden nach " + scriptPath, reply, e);
+            throw new RemoteException("Could not upload the PHP helper to " + scriptPath, reply, e);
         }
         try {
             return post(url, params);
@@ -148,24 +148,24 @@ final class PhpArchiveHelper {
                 }
                 return interpret(target, status, response.body());
             }
-            throw new RemoteException("PHP-Helfer: zu viele Weiterleitungen", url);
+            throw new RemoteException("PHP helper: too many redirects", url);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IOException("Abgebrochen", e);
+            throw new IOException("Cancelled", e);
         } catch (IllegalArgumentException e) {
-            throw new RemoteException("PHP-Helfer: ungültige Web-Adresse", url, e);
+            throw new RemoteException("PHP helper: invalid web address", url, e);
         }
     }
 
     private static String interpret(String url, int status, String body) throws RemoteException {
         String text = body == null ? "" : body.trim();
         if (status == 404) {
-            throw new RemoteException("PHP-Helfer unter " + url + " nicht gefunden (HTTP 404)",
-                "Web-Adresse und Server-Ordner in den Verbindungseinstellungen passen nicht zusammen.");
+            throw new RemoteException("PHP helper not found at " + url + " (HTTP 404)",
+                "The web address and the server folder in the connection settings do not match.");
         }
         if (text.startsWith("<?php")) {
-            throw new RemoteException("PHP wird unter " + url + " nicht ausgeführt",
-                "Der Server liefert das Skript als Text aus. Ist PHP für diese Domain aktiv?");
+            throw new RemoteException("PHP is not executed at " + url,
+                "The server returns the script as text. Is PHP enabled for this domain?");
         }
         try {
             JSONObject json = new JSONObject(text);
@@ -173,17 +173,17 @@ final class PhpArchiveHelper {
             if (json.optBoolean("ok", false)) {
                 return message;
             }
-            throw new RemoteException("PHP-Helfer meldet einen Fehler (HTTP " + status + ")", message);
+            throw new RemoteException("The PHP helper reported an error (HTTP " + status + ")", message);
         } catch (JSONException e) {
             String excerpt = text.length() > 400 ? text.substring(0, 400) + " …" : text;
-            throw new RemoteException("Unerwartete Antwort vom PHP-Helfer (HTTP " + status + ")", excerpt);
+            throw new RemoteException("Unexpected response from the PHP helper (HTTP " + status + ")", excerpt);
         }
     }
 
     private static String loadTemplate() throws IOException {
         try (InputStream in = PhpArchiveHelper.class.getResourceAsStream(TEMPLATE)) {
             if (in == null) {
-                throw new IOException("Ressource fehlt: " + TEMPLATE);
+                throw new IOException("Missing resource: " + TEMPLATE);
             }
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }

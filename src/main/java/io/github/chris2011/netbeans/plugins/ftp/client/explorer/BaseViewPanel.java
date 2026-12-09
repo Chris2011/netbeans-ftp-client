@@ -81,7 +81,7 @@ public abstract class BaseViewPanel extends JPanel {
      * Failures are shown to the user including the server reply.
      */
     protected void listAsync(String path, Consumer<List<FtpFile>> onSuccess, Runnable onFailure) {
-        StatusDisplayer.getDefault().setStatusText("Lade " + path + " …");
+        StatusDisplayer.getDefault().setStatusText("Loading " + path + " …");
         RP.post(() -> {
             try {
                 List<FtpFile> files = listFiles(path);
@@ -91,13 +91,13 @@ public abstract class BaseViewPanel extends JPanel {
                 });
             } catch (IOException e) {
                 SwingUtilities.invokeLater(() -> {
-                    StatusDisplayer.getDefault().setStatusText("Fehler beim Laden von " + path);
+                    StatusDisplayer.getDefault().setStatusText("Error loading " + path);
                     if (onFailure != null) {
                         onFailure.run();
                     }
                 });
                 if (isConnected()) {
-                    RemoteErrors.show("Verzeichnis lesen", "Verzeichnis " + path + " konnte nicht gelesen werden", e);
+                    RemoteErrors.show("Read directory", "Could not read directory " + path, e);
                 }
             }
         });

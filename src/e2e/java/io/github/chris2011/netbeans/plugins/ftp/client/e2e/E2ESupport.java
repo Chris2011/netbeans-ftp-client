@@ -102,7 +102,7 @@ public final class E2ESupport {
         long start = System.currentTimeMillis();
         try {
             Object result = check.run();
-            Dialog error = dialogWithTitle("Fehler");
+            Dialog error = dialogWithTitle("error");
             if (error != null) {
                 throw new AssertionError("error dialog: " + error.getTitle() + " " + allText(error));
             }

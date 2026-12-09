@@ -59,7 +59,7 @@ public final class RemoteTransfers {
      */
     public static void move(FtpClient client, List<FtpFile> files, String targetDir, Consumer<String> refresh) {
         RP.post(() -> {
-            ProgressHandle handle = ProgressHandle.createHandle("Verschiebe nach " + targetDir);
+            ProgressHandle handle = ProgressHandle.createHandle("Moving to " + targetDir);
             handle.start(files.size());
             List<String> errors = new ArrayList<>();
             Set<String> changedDirs = new LinkedHashSet<>();
@@ -78,7 +78,7 @@ public final class RemoteTransfers {
                     }
                     String dest = RemoteClient.childPath(targetDir, f.getName());
                     if (existing.contains(f.getName())) {
-                        errors.add(dest + "\n    existiert bereits – nicht verschoben");
+                        errors.add(dest + "\n    already exists – not moved");
                         continue;
                     }
                     try {
@@ -98,10 +98,10 @@ public final class RemoteTransfers {
             for (String dir : changedDirs) {
                 refresh.accept(dir);
             }
-            StatusDisplayer.getDefault().setStatusText(moved + " Element(e) nach " + targetDir + " verschoben");
+            StatusDisplayer.getDefault().setStatusText(moved + " item(s) moved to " + targetDir);
             if (!errors.isEmpty()) {
-                RemoteErrors.showMessage("Verschieben – Fehler",
-                    moved + " Element(e) verschoben, " + errors.size() + " Fehler (Meldungen des Servers):\n\n"
+                RemoteErrors.showMessage("Move – errors",
+                    moved + " item(s) moved, " + errors.size() + " error(s) (server messages):\n\n"
                         + String.join("\n\n", errors),
                     NotifyDescriptor.ERROR_MESSAGE);
             }
@@ -118,7 +118,7 @@ public final class RemoteTransfers {
             File tempDir;
             List<File> local;
             AtomicBoolean cancelled = new AtomicBoolean();
-            ProgressHandle handle = ProgressHandle.createHandle("Kopiere nach " + targetDir, () -> {
+            ProgressHandle handle = ProgressHandle.createHandle("Copying to " + targetDir, () -> {
                 cancelled.set(true);
                 return true;
             });
@@ -128,14 +128,14 @@ public final class RemoteTransfers {
                 tempDir = Files.createTempDirectory("ftp-copy-").toFile();
             } catch (IOException e) {
                 handle.finish();
-                RemoteErrors.show("Kopieren", "Temporäres Verzeichnis konnte nicht angelegt werden", e);
+                RemoteErrors.show("Copy", "Could not create temporary directory", e);
                 return;
             }
             try {
                 local = download(source, files, tempDir, handle, cancelled);
             } catch (IOException e) {
                 if (!cancelled.get()) {
-                    RemoteErrors.show("Kopieren", "Dateien konnten nicht vom Server geladen werden", e);
+                    RemoteErrors.show("Copy", "Could not download the files from the server", e);
                 }
                 deleteRecursively(tempDir);
                 return;
@@ -163,14 +163,14 @@ public final class RemoteTransfers {
         }
         long folders = files.stream().filter(f -> f.isDirectory() && !f.isSymbolicLink()).count();
         String what = files.size() == 1
-            ? (folders == 1 ? "den Ordner" : "die Datei") + " „" + files.get(0).getName() + "“"
-            : files.size() + " Elemente" + (folders > 0 ? " (davon " + folders + " Ordner)" : "");
+            ? (folders == 1 ? "the folder" : "the file") + " “" + files.get(0).getName() + "”"
+            : files.size() + " items" + (folders > 0 ? " (including " + folders + " folder(s))" : "");
         boolean trash = client.getConnection().getProtocol() == Protocol.GOOGLE_DRIVE;
-        String message = "Soll " + what + " auf dem Server wirklich gelöscht werden?"
-            + (folders > 0 ? "\n\nOrdner werden mit ihrem gesamten Inhalt gelöscht." : "")
-            + (trash ? "\n\nGoogle Drive: Die Einträge werden in den Papierkorb verschoben."
-                : "\n\nDas kann nicht rückgängig gemacht werden.");
-        int answer = javax.swing.JOptionPane.showConfirmDialog(parent, message, "Löschen",
+        String message = "Really delete " + what + " on the server?"
+            + (folders > 0 ? "\n\nFolders are deleted with all their contents." : "")
+            + (trash ? "\n\nGoogle Drive: The items are moved to the trash."
+                : "\n\nThis cannot be undone.");
+        int answer = javax.swing.JOptionPane.showConfirmDialog(parent, message, "Delete",
             javax.swing.JOptionPane.YES_NO_OPTION, javax.swing.JOptionPane.WARNING_MESSAGE);
         if (answer == javax.swing.JOptionPane.YES_OPTION) {
             delete(client, new ArrayList<>(files), refresh);
@@ -180,7 +180,7 @@ public final class RemoteTransfers {
     private static void delete(FtpClient client, List<FtpFile> files, Consumer<String> refresh) {
         RP.post(() -> {
             AtomicBoolean cancelled = new AtomicBoolean();
-            ProgressHandle handle = ProgressHandle.createHandle("Lösche auf dem Server", () -> {
+            ProgressHandle handle = ProgressHandle.createHandle("Deleting on the server", () -> {
                 cancelled.set(true);
                 return true;
             });
@@ -207,11 +207,11 @@ public final class RemoteTransfers {
             for (String dir : changedDirs) {
                 refresh.accept(dir);
             }
-            StatusDisplayer.getDefault().setStatusText(deleted[0] + " Element(e) gelöscht"
-                + (cancelled.get() ? " (abgebrochen)" : ""));
+            StatusDisplayer.getDefault().setStatusText(deleted[0] + " item(s) deleted"
+                + (cancelled.get() ? " (cancelled)" : ""));
             if (!errors.isEmpty()) {
-                RemoteErrors.showMessage("Löschen – Fehler",
-                    deleted[0] + " Element(e) gelöscht, " + errors.size() + " Fehler (Meldungen des Servers):\n\n"
+                RemoteErrors.showMessage("Delete – errors",
+                    deleted[0] + " item(s) deleted, " + errors.size() + " error(s) (server messages):\n\n"
                         + String.join("\n\n", errors),
                     NotifyDescriptor.ERROR_MESSAGE);
             }
@@ -271,7 +271,7 @@ public final class RemoteTransfers {
             return result;
         } catch (IOException e) {
             if (cancelled != null && cancelled.get()) {
-                throw new InterruptedIOException("abgebrochen");
+                throw new InterruptedIOException("cancelled");
             }
             throw e;
         } finally {
@@ -282,7 +282,7 @@ public final class RemoteTransfers {
     private static File downloadEntry(FtpClient client, FtpFile remote, File dir, ProgressHandle handle,
             AtomicBoolean cancelled) throws IOException {
         if (cancelled != null && cancelled.get()) {
-            throw new InterruptedIOException("abgebrochen");
+            throw new InterruptedIOException("cancelled");
         }
         String name = safeName(remote.getName());
         if (name == null) {
@@ -294,7 +294,7 @@ public final class RemoteTransfers {
         }
         if (remote.isDirectory()) {
             if (!local.isDirectory() && !local.mkdirs()) {
-                throw new IOException("Lokales Verzeichnis konnte nicht erstellt werden: " + local);
+                throw new IOException("Could not create local directory: " + local);
             }
             for (FtpFile child : client.listFiles(remote.getPath())) {
                 downloadEntry(client, child, local, handle, cancelled);
@@ -331,7 +331,7 @@ public final class RemoteTransfers {
 
         private void check() throws InterruptedIOException {
             if (cancelled != null && cancelled.get()) {
-                throw new InterruptedIOException("abgebrochen");
+                throw new InterruptedIOException("cancelled");
             }
         }
     }

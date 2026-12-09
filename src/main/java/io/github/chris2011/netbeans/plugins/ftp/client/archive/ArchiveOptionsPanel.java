@@ -7,7 +7,7 @@ import org.openide.util.NbBundle.Messages;
  * Name and format of a new archive (designed with Matisse: ArchiveOptionsPanel.form).
  */
 @Messages({
-    "LBL_ArchiveName=Archivname:",
+    "LBL_ArchiveName=Archive name:",
     "LBL_ArchiveFormat=Format:"
 })
 final class ArchiveOptionsPanel extends javax.swing.JPanel {

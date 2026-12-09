@@ -13,13 +13,13 @@ import org.openide.util.NbBundle.Messages;
  * saved connection) in a NetBeans dialog.
  */
 @Messages({
-    "TITLE_NewConnection=Neue Verbindung",
-    "TITLE_EditConnection=Verbindung bearbeiten",
+    "TITLE_NewConnection=New Connection",
+    "TITLE_EditConnection=Edit Connection",
     "# {0} - connection name",
-    "TITLE_Password=Passwort für {0}",
-    "BTN_Connect=Verbinden",
-    "BTN_Save=Speichern",
-    "ERR_PasswordMissing=Bitte das Passwort eingeben."
+    "TITLE_Password=Password for {0}",
+    "BTN_Connect=Connect",
+    "BTN_Save=Save",
+    "ERR_PasswordMissing=Please enter the password."
 })
 public class FtpConnectionDialog {
 
