@@ -1,3 +1,9 @@
+> [!IMPORTANT]
+> **This repository has moved.** The plugin is now part of the
+> [NetBeans plugin collection](https://github.com/Chris2011/netbeans-plugin-collection/tree/main/remote/ftp-client): development and new releases go on there.
+> This repository gets no more updates. Please report problems in the
+> [issues of the collection](https://github.com/Chris2011/netbeans-plugin-collection/issues).
+
 # FTP Client for NetBeans
 
 A powerful multi-protocol remote file browser plugin for Apache NetBeans IDE. Browse, edit and manage files on remote servers directly from your IDE with support for FTP, SFTP, WebDAV, SMB/CIFS, and Google Drive.
